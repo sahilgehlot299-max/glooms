@@ -6,11 +6,12 @@ The order flow uses Supabase Phone OTP for verified sign-in, Razorpay Checkout f
 
 1. Create a Supabase project and enable **Phone** and **Email** under **Authentication → Sign In / Providers**. Email accounts use password login; configure email confirmation if you want new members to verify their address.
 2. Configure an SMS provider and OTP message template in Supabase for secure checkout and order tracking. SMS delivery may require a paid provider/account.
-3. If you want WhatsApp account login, configure a Twilio WhatsApp sender for Supabase Phone Auth and enable WhatsApp delivery. WhatsApp OTP delivery will not work until this provider setup is complete.
+3. For WhatsApp account login, configure Twilio WhatsApp delivery in Supabase Phone Auth, including the WhatsApp sender and approved message template. Keep the Twilio credentials in Supabase's provider settings; they do not belong in the website or Render environment. The login form sends OTP requests through Supabase Auth's WhatsApp channel, so delivery will not work until this provider setup is complete.
 4. Copy the project URL and anon/public key from **Project Settings → API**.
 5. Copy the **service_role** key from the same settings page. Keep it private; never put it in browser code or commit it.
 6. Open the Supabase SQL Editor and run [`supabase/schema.sql`](./supabase/schema.sql).
 7. Configure the project's site URL and allowed redirect URLs for your local development address and production domain. New-account confirmation emails redirect back to the page where the customer signed up.
+8. For signup confirmation and password-reset emails, configure a verified sender and custom SMTP under Supabase **Authentication → SMTP Settings**. This is separate from the server SMTP settings below.
 
 The catalog offers 25 ml bottles at ₹199 (MRP ₹279) and a four-bottle combo with four 10 ml bottles (40 ml total) at ₹299 (MRP ₹499). If the Supabase project already has an earlier catalog, run the updated `supabase/schema.sql` to sync product names and prices before restarting the app.
 
@@ -59,9 +60,25 @@ After deployment, add the Render URL (and any custom domain) to Supabase Auth's 
 
 The admin page manages products, orders, customers, reviews, contact enquiries, and newsletter subscriptions. Product image upload is optional: configure all three Cloudinary values in `.env.example` on the server to enable it. The dashboard remains usable with local or remote image URLs if Cloudinary is not configured.
 
-## 5. Optional email and newsletter configuration
+## 5. Email and newsletter configuration
 
-Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_FROM` to send order status and newsletter confirmation emails. Without SMTP, orders and subscriptions still work, but email notifications are skipped and logged. Supabase Auth separately handles login confirmation and password reset emails.
+The store has two email delivery paths:
+
+1. **Authentication email** (signup confirmation and password reset): configure SMTP in Supabase **Authentication → SMTP Settings** with a verified sender address.
+2. **Store email** (order status updates and newsletter confirmation/unsubscribe): set these server environment variables in `.env` locally or the Render service's **Environment** settings:
+
+   ```text
+   SMTP_HOST=
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=
+   SMTP_PASSWORD=
+   EMAIL_FROM=
+   ```
+
+   Use the SMTP host, port, username, and password from your email provider. Set `SMTP_SECURE=true` for implicit TLS (commonly port 465); for STARTTLS (commonly port 587), use `SMTP_SECURE=false`. `EMAIL_FROM` must be a sender address verified with that provider. These server variables are separate from Supabase's SMTP settings, even if both use the same provider account.
+
+   If the server SMTP variables are missing, store emails are skipped and a warning is logged; order and newsletter data still work. Configure them before relying on email notifications.
 
 Newsletter unsubscribe links in confirmation emails are signed with `NEWSLETTER_TOKEN_SECRET`; when it is blank, the server uses `SUPABASE_SERVICE_ROLE_KEY`. Set a separate random secret if you want to rotate newsletter tokens without rotating the Supabase key. Customers can unsubscribe from the link in their email or from the same browser where they subscribed.
 

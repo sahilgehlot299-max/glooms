@@ -1,6 +1,6 @@
 # GLOOMS secure checkout setup
 
-The order flow uses Supabase Phone OTP for verified sign-in, Razorpay Checkout for the online payment methods enabled on the merchant account, and an optional cash-on-delivery choice. Payment credentials and payment verification stay on the server.
+Checkout offers UPI through Razorpay or cash on delivery (COD). Razorpay payment credentials and payment verification stay on the server; UPI availability depends on the merchant account setup.
 
 ## 1. Create and configure Supabase
 
@@ -18,7 +18,7 @@ The catalog offers 25 ml bottles at ₹199 (MRP ₹279) and a four-bottle combo 
 ## 2. Configure Razorpay
 
 1. Create a Razorpay merchant account and start with its **test** API keys.
-2. Enable and complete any account checks for UPI, cards, netbanking, and wallets you want to offer. Razorpay Checkout displays the methods enabled for the account and transaction.
+2. Enable UPI in the Razorpay Dashboard and complete any required account checks. The storefront opens Razorpay Checkout with UPI as the selected payment method; UPI availability depends on the merchant account.
 3. Configure a webhook pointing to `https://your-domain.example/api/webhooks/razorpay` and subscribe it to `payment.captured`. Add the webhook secret to the server environment.
 4. Set up capture/settlement and refund policies in Razorpay. The server captures authorized payments and the webhook reconciles captured payments if checkout closes before the browser callback finishes.
 5. Use live keys only after test orders and delivery workflows have been verified.

@@ -18,7 +18,7 @@ Standard fragrances are sold in 25 ml bottles for ₹199 (MRP ₹279). The four-
 | GET / PUT | `/api/cart` | Customer | Read or replace the signed-in customer's cart |
 | GET | `/api/orders` | Customer | Read the signed-in customer's order history |
 | POST | `/api/reviews` | Customer | Submit a review for moderation |
-| POST | `/api/orders/create` | Phone-verified customer | Create a COD or Razorpay order |
+| POST | `/api/orders/create` | Phone-verified customer | Create a COD order or a Razorpay order for UPI payment |
 | POST | `/api/orders/verify-payment` | Phone-verified customer | Verify a Razorpay payment |
 | POST | `/api/webhooks/razorpay` | Razorpay signature | Process captured or failed payment events |
 

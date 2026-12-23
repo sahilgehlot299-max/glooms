@@ -95,6 +95,59 @@ test("auth configuration is available without payment provider setup", async () 
     });
 });
 
+test("invalid Supabase URLs return an actionable configuration error", async () => {
+    const port = await getOpenPort();
+    const invalidOrigin = `http://127.0.0.1:${port}`;
+    const env = {
+        ...process.env,
+        PORT: String(port),
+        SUPABASE_URL: "not-a-url",
+        SUPABASE_ANON_KEY: "test-anon-key",
+        NEWSLETTER_TOKEN_SECRET: "newsletter-test-signing-secret"
+    };
+    for (const name of ["SUPABASE_SERVICE_ROLE_KEY", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"]) {
+        delete env[name];
+    }
+
+    const invalidConfigServer = spawn(process.execPath, ["server.js"], {
+        cwd: projectDirectory,
+        env,
+        stdio: "ignore",
+        windowsHide: true
+    });
+
+    try {
+        for (let attempt = 0; attempt < 60; attempt += 1) {
+            if (invalidConfigServer.exitCode !== null) {
+                throw new Error(`Server exited before it started (code ${invalidConfigServer.exitCode}).`);
+            }
+            let response;
+            try {
+                response = await fetch(`${invalidOrigin}/api/config`);
+            } catch {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                continue;
+            }
+            if (response.status === 503) {
+                assert.deepEqual(await response.json(), {
+                    error: "SUPABASE_URL must be a valid HTTP or HTTPS URL, such as https://<project-ref>.supabase.co."
+                });
+                return;
+            }
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        throw new Error("Invalid Supabase URL was not rejected.");
+    } finally {
+        if (invalidConfigServer.exitCode === null) {
+            invalidConfigServer.kill();
+            await Promise.race([
+                once(invalidConfigServer, "exit"),
+                new Promise(resolve => setTimeout(resolve, 3000))
+            ]);
+        }
+    }
+});
+
 test("unknown API routes return JSON instead of the store HTML", async () => {
     const response = await fetch(`${origin}/api/missing`);
     assert.equal(response.status, 404);

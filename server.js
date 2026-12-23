@@ -164,6 +164,17 @@ function getPublicConfig() {
         error.status = 503;
         throw error;
     }
+    let supabaseUrl;
+    try {
+        supabaseUrl = new URL(process.env.SUPABASE_URL);
+    } catch {
+        supabaseUrl = null;
+    }
+    if (!supabaseUrl || !["http:", "https:"].includes(supabaseUrl.protocol) || !supabaseUrl.hostname) {
+        const error = new Error("SUPABASE_URL must be a valid HTTP or HTTPS URL, such as https://<project-ref>.supabase.co.");
+        error.status = 503;
+        throw error;
+    }
     return {
         supabaseUrl: process.env.SUPABASE_URL,
         supabaseAnonKey: process.env.SUPABASE_ANON_KEY,

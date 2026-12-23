@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLOOMS | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { background: #050505; color: #eee; font-family: Inter, sans-serif; }
+        h1, h2, h3 { font-family: Cinzel, serif; }
+        .field { width: 100%; border: 1px solid #333; border-radius: .75rem; background: #111; padding: .8rem 1rem; color: white; }
+        .button { border: 1px solid #9a7c33; border-radius: 9999px; padding: .7rem 1rem; color: #e7d8b1; transition: background .2s; }
+        .button:hover { background: #241e0f; }
+        .button:disabled { opacity: .5; cursor: wait; }
+        th, td { padding: .75rem; border-bottom: 1px solid #222; text-align: left; vertical-align: top; }
+    </style>
+</head>
+<body>
+    <header class="border-b border-white/10 px-5 py-5 sm:px-8">
+        <div class="mx-auto flex max-w-7xl items-center justify-between">
+            <a href="/" class="font-[Cinzel] text-xl tracking-[.25em] text-white">GLOOMS <span class="text-xs tracking-widest text-gray-500">ADMIN</span></a>
+            <button id="sign-out" class="button hidden text-xs uppercase tracking-widest">Sign out</button>
+        </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-8 px-5 py-8 sm:px-8">
+        <p id="status" class="hidden rounded-xl border border-white/10 bg-white/5 p-4 text-sm" role="status" aria-live="polite"></p>
+        <section id="login-section" class="mx-auto mt-12 max-w-md rounded-3xl border border-white/10 bg-[#0b0b0b] p-7">
+            <h1 class="mb-2 text-2xl tracking-widest">Administrator sign in</h1>
+            <p class="mb-6 text-sm text-gray-400">Use an account that has been granted the admin role on the server.</p>
+            <form id="login-form" class="space-y-4">
+                <input id="login-email" class="field" type="email" autocomplete="username" placeholder="Email" required>
+                <input id="login-password" class="field" type="password" autocomplete="current-password" placeholder="Password" required>
+                <button class="button w-full text-xs uppercase tracking-widest">Sign in</button>
+            </form>
+        </section>
+
+        <div id="dashboard" class="hidden space-y-8">
+            <section>
+                <h1 class="mb-5 text-2xl tracking-widest">Store overview</h1>
+                <div id="metrics" class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"></div>
+            </section>
+
+            <section class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+                <form id="product-form" class="space-y-3 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg tracking-widest">Product editor</h2>
+                        <button id="clear-product" type="button" class="text-xs text-gray-400 underline">New product</button>
+                    </div>
+                    <input id="product-id" class="field" placeholder="Product ID, e.g. vanilla" required>
+                    <input id="product-name" class="field" placeholder="Name" required>
+                    <textarea id="product-description" class="field" maxlength="5000" placeholder="Description"></textarea>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="product-mini-price" class="field" type="number" min="0" placeholder="Mini · 10 ml price (₹)" required>
+                        <input id="product-price" class="field" type="number" min="0" placeholder="Large · 25 ml price (₹)" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="product-mini-original-price" class="field" type="number" min="0" placeholder="Mini original price (₹)">
+                        <input id="product-original-price" class="field" type="number" min="0" placeholder="Large original price (₹)">
+                    </div>
+                    <input id="product-category" class="field" maxlength="100" placeholder="Fragrance category">
+                    <input id="product-stock" class="field" type="number" min="0" placeholder="Stock (blank = untracked)">
+                    <textarea id="product-images" class="field" placeholder="Image URLs or local paths, one per line"></textarea>
+                    <input id="image-upload" class="field" type="file" accept="image/*">
+                    <textarea id="product-notes" class="field" placeholder="Fragrance notes, one per line"></textarea>
+                    <div class="flex gap-5 text-sm text-gray-300">
+                        <label><input id="product-available" type="checkbox" checked> Available</label>
+                        <label><input id="product-featured" type="checkbox"> Featured</label>
+                    </div>
+                    <button class="button w-full text-xs uppercase tracking-widest">Save product</button>
+                </form>
+
+                <section class="min-w-0 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <h2 class="mb-4 text-lg tracking-widest">Products</h2>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Name</th><th>Prices</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="products-table"></tbody></table></div>
+                </section>
+            </section>
+
+            <section class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg tracking-widest">Orders</h2>
+                    <div class="flex gap-2">
+                        <input id="order-search" class="field !w-52" placeholder="Search ID or phone">
+                        <select id="order-status-filter" class="field !w-40">
+                            <option value="">All statuses</option>
+                            <option>pending</option><option>confirmed</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option>
+                        </select>
+                        <button id="refresh-orders" class="button text-xs">Search</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total / payment</th><th>Status</th></tr></thead><tbody id="orders-table"></tbody></table></div>
+            </section>
+
+            <section class="grid gap-8 xl:grid-cols-2">
+                <div class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <h2 class="mb-4 text-lg tracking-widest">Customers</h2>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Email</th><th>Phone</th><th>Joined</th></tr></thead><tbody id="customers-table"></tbody></table></div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <h2 class="mb-4 text-lg tracking-widest">Reviews awaiting moderation</h2>
+                    <div id="reviews-list" class="space-y-3 text-sm"></div>
+                </div>
+            </section>
+
+            <section class="grid gap-8 xl:grid-cols-2">
+                <div class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <h2 class="mb-4 text-lg tracking-widest">Contact enquiries</h2>
+                    <div id="contacts-list" class="space-y-3 text-sm"></div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                    <h2 class="mb-4 text-lg tracking-widest">Newsletter subscribers</h2>
+                    <div id="newsletter-list" class="space-y-2 text-sm text-gray-300"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        let client;
+        const statusBox = document.getElementById('status');
+        const loginSection = document.getElementById('login-section');
+        const dashboard = document.getElementById('dashboard');
+        const fields = {
+            id: document.getElementById('product-id'),
+            name: document.getElementById('product-name'),
+            description: document.getElementById('product-description'),
+            mini_price: document.getElementById('product-mini-price'),
+            price: document.getElementById('product-price'),
+            mini_original_price: document.getElementById('product-mini-original-price'),
+            original_price: document.getElementById('product-original-price'),
+            category: document.getElementById('product-category'),
+            stock_quantity: document.getElementById('product-stock'),
+            images: document.getElementById('product-images'),
+            fragrance_notes: document.getElementById('product-notes'),
+            is_available: document.getElementById('product-available'),
+            is_featured: document.getElementById('product-featured')
+        };
+        let editingId = null;
+
+        async function responseJson(response) {
+            const text = await response.text();
+            if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('API returned a non-JSON response. Open this dashboard through the GLOOMS Node server.');
+            return JSON.parse(text);
+        }
+
+        function notify(message, error = false) {
+            statusBox.textContent = message;
+            statusBox.className = `rounded-xl border p-4 text-sm ${error ? 'border-rose-900 bg-rose-950/30 text-rose-200' : 'border-white/10 bg-white/5 text-gray-200'}`;
+            statusBox.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function api(url, options = {}) {
+            const { data: { session } } = await client.auth.getSession();
+            if (!session) throw new Error('Sign in to continue.');
+            const headers = new Headers(options.headers || {});
+            headers.set('Authorization', `Bearer ${session.access_token}`);
+            if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+            const result = await responseJson(await fetch(url, { ...options, headers }));
+            if (!result || (result.error && ![200, 201].includes(result.status))) {
+                if (result?.error) throw new Error(result.error);
+            }
+            return result;
+        }
+
+        function node(tag, text, className = '') {
+            const element = document.createElement(tag);
+            element.textContent = text ?? '';
+            element.className = className;
+            return element;
+        }
+
+        async function loadDashboard() {
+            const overview = await api('/api/admin/overview');
+            const metrics = [
+                ['Sales', `₹${overview.total_sales}`],
+                ['Orders', overview.total_orders],
+                ['Customers', overview.total_customers],
+                ['Products', overview.total_products],
+                ['Pending', overview.pending_orders],
+                ['Delivered', overview.delivered_orders]
+            ];
+            const metricBox = document.getElementById('metrics');
+            metricBox.replaceChildren(...metrics.map(([label, value]) => {
+                const card = node('div', '', 'rounded-xl border border-white/10 bg-[#0b0b0b] p-4');
+                card.append(node('p', label, 'text-xs uppercase tracking-widest text-gray-500'), node('p', value, 'mt-2 text-xl'));
+                return card;
+            }));
+            await Promise.all([loadProducts(), loadOrders(), loadCustomers(), loadReviews(), loadContacts(), loadNewsletter()]);
+        }
+
+        async function loadProducts() {
+            const { products } = await api('/api/admin/products');
+            const body = document.getElementById('products-table');
+            body.replaceChildren(...products.map(product => {
+                const row = document.createElement('tr');
+                row.append(
+                    node('td', `${product.name} · ${product.id}`),
+                    node('td', `Mini 10 ml ₹${product.mini_price}${product.mini_original_price ? ` (was ₹${product.mini_original_price})` : ''} / Large 25 ml ₹${product.price}${product.original_price ? ` (was ₹${product.original_price})` : ''}`),
+                    node('td', product.stock_quantity ?? 'Untracked')
+                );
+                const actions = document.createElement('td');
+                const edit = node('button', 'Edit', 'mr-3 underline');
+                edit.type = 'button';
+                edit.addEventListener('click', () => editProduct(product));
+                const remove = node('button', 'Delete', 'text-rose-300 underline');
+                remove.type = 'button';
+                remove.addEventListener('click', async () => {
+                    if (!confirm(`Delete ${product.name}?`)) return;
+                    try { await api(`/api/admin/products/${encodeURIComponent(product.id)}`, { method: 'DELETE' }); await loadProducts(); }
+                    catch (error) { notify(error.message, true); }
+                });
+                actions.append(edit, remove);
+                row.append(actions);
+                return row;
+            }));
+        }
+
+        function editProduct(product) {
+            editingId = product.id;
+            Object.entries(fields).forEach(([key, field]) => {
+                if (key === 'images' || key === 'fragrance_notes') field.value = (product[key] || []).join('\n');
+                else if (key === 'stock_quantity') field.value = product[key] ?? '';
+                else if (key === 'original_price' || key === 'mini_original_price') field.value = product[key] ?? '';
+                else if (field.type === 'checkbox') field.checked = product[key];
+                else field.value = product[key] ?? '';
+            });
+            fields.id.disabled = true;
+            document.getElementById('product-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function productPayload() {
+            return {
+                id: fields.id.value.trim().toLowerCase(),
+                name: fields.name.value.trim(),
+                description: fields.description.value.trim(),
+                mini_price: Number(fields.mini_price.value),
+                price: Number(fields.price.value),
+                mini_original_price: fields.mini_original_price.value ? Number(fields.mini_original_price.value) : null,
+                original_price: fields.original_price.value ? Number(fields.original_price.value) : null,
+                category: fields.category.value.trim(),
+                stock_quantity: fields.stock_quantity.value === '' ? null : Number(fields.stock_quantity.value),
+                images: fields.images.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+                fragrance_notes: fields.fragrance_notes.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+                is_available: fields.is_available.checked,
+                is_featured: fields.is_featured.checked
+            };
+        }
+
+        async function loadOrders() {
+            const params = new URLSearchParams();
+            const search = document.getElementById('order-search').value.trim();
+            const status = document.getElementById('order-status-filter').value;
+            if (search) params.set('search', search);
+            if (status) params.set('status', status);
+            const { orders } = await api(`/api/admin/orders?${params}`);
+            const body = document.getElementById('orders-table');
+            body.replaceChildren(...orders.map(order => {
+                const row = document.createElement('tr');
+                row.append(
+                    node('td', `${order.id.slice(0, 8)} · ${new Date(order.created_at).toLocaleDateString()}`),
+                    node('td', `${order.customer_phone}\n${order.shipping_address?.fullName || ''}`),
+                    node('td', (order.items || []).map(item => `${item.name} (${item.variant === 'mini' ? 'Mini · 10 ml' : 'Large · 25 ml'}) × ${item.quantity}`).join(', ')),
+                    node('td', `₹${order.amount} · ${order.payment_status}`)
+                );
+                const statusCell = document.createElement('td');
+                const select = document.createElement('select');
+                select.className = 'field mb-2';
+                ['pending','confirmed','processing','shipped','delivered','cancelled'].forEach(value => select.add(new Option(value, value)));
+                select.value = order.order_status;
+                const save = node('button', 'Update', 'underline');
+                save.type = 'button';
+                save.addEventListener('click', async () => {
+                    try { await api(`/api/admin/orders/${encodeURIComponent(order.id)}/status`, { method: 'PATCH', body: JSON.stringify({ status: select.value }) }); await loadOrders(); }
+                    catch (error) { notify(error.message, true); }
+                });
+                statusCell.append(select, save);
+                row.append(statusCell);
+                return row;
+            }));
+        }
+
+        async function loadCustomers() {
+            const { customers } = await api('/api/admin/customers');
+            document.getElementById('customers-table').replaceChildren(...customers.map(user => {
+                const row = document.createElement('tr');
+                row.append(node('td', user.email), node('td', user.phone), node('td', new Date(user.created_at).toLocaleDateString()));
+                return row;
+            }));
+        }
+
+        async function loadReviews() {
+            const { reviews } = await api('/api/admin/reviews');
+            const list = document.getElementById('reviews-list');
+            list.replaceChildren();
+            reviews.forEach(review => {
+                const row = node('div', `${review.product_id} · ${review.rating}/5 · ${review.review}`, 'border-b border-white/10 pb-3');
+                const action = node('button', review.is_approved ? 'Hide' : 'Approve', 'mt-2 underline');
+                action.type = 'button';
+                action.addEventListener('click', async () => {
+                    try { await api(`/api/admin/reviews/${encodeURIComponent(review.id)}`, { method: 'PATCH', body: JSON.stringify({ is_approved: !review.is_approved }) }); await loadReviews(); }
+                    catch (error) { notify(error.message, true); }
+                });
+                row.append(action);
+                list.append(row);
+            });
+            if (!reviews.length) list.textContent = 'No reviews yet.';
+        }
+
+        async function loadContacts() {
+            const { contacts } = await api('/api/admin/contacts');
+            const list = document.getElementById('contacts-list');
+            list.replaceChildren(...contacts.map(item => node('div', `${item.name} · ${item.email} · ${item.subject}\n${item.message}`, 'border-b border-white/10 pb-3 whitespace-pre-wrap')));
+            if (!contacts.length) list.textContent = 'No enquiries yet.';
+        }
+
+        async function loadNewsletter() {
+            const { subscribers } = await api('/api/admin/newsletter');
+            const list = document.getElementById('newsletter-list');
+            list.replaceChildren(...subscribers.map(item => node('p', `${item.email} · ${item.unsubscribed_at ? 'unsubscribed' : 'active'}`)));
+            if (!subscribers.length) list.textContent = 'No subscribers yet.';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            try {
+                const { error } = await client.auth.signInWithPassword({
+                    email: document.getElementById('login-email').value.trim(),
+                    password: document.getElementById('login-password').value
+                });
+                if (error) throw error;
+                const overview = await api('/api/admin/overview');
+                void overview;
+                loginSection.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                document.getElementById('sign-out').classList.remove('hidden');
+                await loadDashboard();
+            } catch (error) { notify(error.message || 'Administrator sign in failed.', true); }
+        });
+
+        document.getElementById('sign-out').addEventListener('click', async () => {
+            const { error } = await client.auth.signOut();
+            if (error) notify(error.message, true);
+            dashboard.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+            document.getElementById('sign-out').classList.add('hidden');
+        });
+
+        document.getElementById('product-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            try {
+                const product = productPayload();
+                await api(editingId ? `/api/admin/products/${encodeURIComponent(editingId)}` : '/api/admin/products', {
+                    method: editingId ? 'PATCH' : 'POST',
+                    body: JSON.stringify(editingId ? Object.fromEntries(Object.entries(product).filter(([key]) => key !== 'id')) : product)
+                });
+                event.currentTarget.reset();
+                editingId = null;
+                fields.id.disabled = false;
+                fields.is_available.checked = true;
+                await Promise.all([loadProducts(), loadDashboard()]);
+                notify('Product saved.');
+            } catch (error) { notify(error.message, true); }
+        });
+
+        document.getElementById('clear-product').addEventListener('click', () => {
+            document.getElementById('product-form').reset();
+            editingId = null;
+            fields.id.disabled = false;
+            fields.is_available.checked = true;
+        });
+        document.getElementById('refresh-orders').addEventListener('click', () => loadOrders().catch(error => notify(error.message, true)));
+
+        document.getElementById('image-upload').addEventListener('change', async event => {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const signed = await api('/api/admin/cloudinary-signature', { method: 'POST', body: '{}' });
+                const payload = new FormData();
+                payload.append('file', file);
+                payload.append('api_key', signed.apiKey);
+                payload.append('timestamp', signed.timestamp);
+                payload.append('folder', signed.folder);
+                payload.append('signature', signed.signature);
+                const uploaded = await responseJson(await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(signed.cloudName)}/image/upload`, { method: 'POST', body: payload }));
+                if (!uploaded.secure_url) throw new Error(uploaded.error?.message || 'Image upload failed.');
+                fields.images.value = [fields.images.value.trim(), uploaded.secure_url].filter(Boolean).join('\n');
+                notify('Image uploaded securely.');
+            } catch (error) { notify(error.message || 'Image upload failed.', true); }
+            finally { event.target.value = ''; }
+        });
+
+        (async () => {
+            try {
+                const response = await fetch('/api/config');
+                const config = await responseJson(response);
+                if (!response.ok) throw new Error(config.error || 'Server config is unavailable.');
+                client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+                const { data: { session } } = await client.auth.getSession();
+                if (session) {
+                    const { error } = await client.auth.getUser();
+                    if (!error) {
+                        const overview = await api('/api/admin/overview');
+                        void overview;
+                        loginSection.classList.add('hidden');
+                        dashboard.classList.remove('hidden');
+                        document.getElementById('sign-out').classList.remove('hidden');
+                        await loadDashboard();
+                    } else await client.auth.signOut();
+                }
+            } catch (error) { notify(error.message || 'Dashboard could not be initialized.', true); }
+        })();
+    </script>
+</body>
+</html>

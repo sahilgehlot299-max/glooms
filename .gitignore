@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+/GLOOMS-AI-Order-Agent/
+/GLOOMS-AI-Order-Agent.zip
+/Screenshot 2026-11-07 134336 - Copy.png

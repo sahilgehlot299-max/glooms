@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLOOMS | Scents Beyond The Living</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons for elegant icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Configuration and Custom Styling -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#030303',
+                            dark: '#0a0a0a',
+                            gray: '#1f1f1f',
+                            gold: '#d4af37'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            cursor: default; /* Keep standard cursor, but add ghost effect underneath */
+        }
+
+        /* The Ghostly Aura Cursor */
+        #ghost-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none; /* Crucial: Allows clicking through the ghost */
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .ghost-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            margin-top: -200px;
+            margin-left: -200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(0, 0, 0, 0) 70%);
+            filter: blur(25px);
+            mix-blend-mode: screen;
+            will-change: transform;
+            animation: breathe 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        /* Perfume Bottle SVG styling */
+        .bottle-glow {
+            filter: drop-shadow(0 0 25px var(--glow-color));
+            transition: filter 0.5s ease;
+        }
+        .product-card:hover .bottle-glow {
+            filter: drop-shadow(0 0 45px var(--glow-color));
+        }
+        
+        .bottle-liquid {
+            fill: var(--glow-color);
+            opacity: 0.75;
+            transition: opacity 0.5s ease;
+        }
+        .product-card:hover .bottle-liquid {
+            opacity: 0.95;
+        }
+
+        .perfume-svg {
+            overflow: visible;
+            filter: drop-shadow(0 0 18px var(--glow-color));
+        }
+
+        .product-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 280px;
+            cursor: pointer;
+        }
+
+        .product-image {
+            width: 100%;
+            max-width: 220px;
+            height: 260px;
+            display: block;
+            object-fit: contain;
+            object-position: center bottom;
+            filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.72));
+            transition: transform 0.35s ease, filter 0.35s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: translateY(-4px) scale(1.02);
+            filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.8));
+        }
+
+        .combo-product-visual {
+            overflow: hidden;
+        }
+        .combo-product-image {
+            max-width: none;
+            transform: scale(1.5);
+            transform-origin: center bottom;
+        }
+        .product-card:hover .combo-product-image {
+            transform: translateY(-4px) scale(1.55);
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            isolation: isolate;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 1.6rem;
+            background: rgba(12,12,12,0.82);
+            background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--glow-color) 22%, transparent), transparent 68%), rgba(12,12,12,0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 18px 55px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+            transition: transform 0.55s cubic-bezier(0.2,0.75,0.25,1), border-color 0.45s ease, box-shadow 0.45s ease, background-color 0.45s ease;
+        }
+
+        .product-card > .text-center {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: color-mix(in srgb, var(--glow-color) 60%, rgba(255,255,255,0.2));
+            background-color: rgba(17,17,17,0.92);
+            box-shadow: 0 26px 70px rgba(0,0,0,0.42), 0 0 34px color-mix(in srgb, var(--glow-color) 16%, transparent), inset 0 1px 0 rgba(255,255,255,0.12);
+        }
+
+        .product-card .product-visual > div {
+            opacity: 0.12;
+            transition: opacity 0.5s ease;
+        }
+
+        .product-card:hover .product-visual > div {
+            opacity: 0.3;
+        }
+
+        .wishlist-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 9999px;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(12px);
+            transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .wishlist-toggle:hover,
+        .wishlist-toggle[aria-pressed="true"] {
+            color: #fff;
+            border-color: color-mix(in srgb, var(--glow-color) 75%, white);
+            background: color-mix(in srgb, var(--glow-color) 38%, rgba(0,0,0,0.72));
+        }
+
+        .wishlist-toggle[aria-pressed="true"] {
+            transform: scale(1.06);
+        }
+
+        .cart-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            border: 1px solid color-mix(in srgb, var(--glow-color) 55%, rgba(255,255,255,0.18));
+            border-radius: 9999px;
+            background: linear-gradient(115deg, color-mix(in srgb, var(--glow-color) 34%, #111), rgba(12,12,12,0.92));
+            box-shadow: 0 8px 24px color-mix(in srgb, var(--glow-color) 13%, transparent);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--glow-color) 80%, white);
+            box-shadow: 0 12px 30px color-mix(in srgb, var(--glow-color) 28%, transparent);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px) scale(0.985);
+            filter: blur(7px);
+            transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2,0.7,0.25,1), filter 0.9s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1; transform: none; filter: none; }
+        }
+
+        .header-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            white-space: nowrap;
+            justify-self: start;
+        }
+
+        .header-brand .brand-logo-badge {
+            width: 2.25rem;
+            height: 2.25rem;
+        }
+
+        .header-brand-wordmark {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            letter-spacing: 0.34em;
+            color: rgba(255,255,255,0.95);
+        }
+
+        .header-tagline {
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: center;
+            margin: 0;
+            color: rgba(255,255,255,0.82);
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.58rem, 1.15vw, 0.82rem);
+            letter-spacing: clamp(0.08em, 0.3vw, 0.2em);
+            text-align: center;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .header-actions {
+            grid-column: 3;
+            grid-row: 1;
+            min-width: 0;
+            justify-self: end;
+        }
+
+        .community-login {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid rgba(212,175,55,0.55);
+            border-radius: 9999px;
+            padding: 0.55rem 0.8rem;
+            color: #e7d8b1;
+            font-size: 0.62rem;
+            line-height: 1.2;
+            text-align: left;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .community-login:hover {
+            border-color: #e7d8b1;
+            background: rgba(212,175,55,0.12);
+            color: #fff;
+        }
+
+        @media (max-width: 600px) {
+            .header-tagline {
+                font-size: 0.58rem;
+                letter-spacing: 0.05em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-inner {
+                grid-template-columns: 1fr auto;
+                grid-template-rows: auto auto;
+                row-gap: 0.25rem;
+            }
+
+            .header-brand .brand-logo-badge {
+                width: 1.8rem;
+                height: 1.8rem;
+            }
+
+            .header-brand-wordmark {
+                font-size: 0.7rem;
+                letter-spacing: 0.18em;
+            }
+
+            .header-tagline {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                justify-self: center;
+                font-size: 0.5rem;
+                letter-spacing: 0.04em;
+            }
+
+            .header-actions {
+                grid-column: 2;
+                grid-row: 1;
+                gap: 0.45rem;
+            }
+
+            .community-login {
+                max-width: 6.1rem;
+                gap: 0.25rem;
+                padding: 0.4rem 0.5rem;
+                font-size: 0.52rem;
+            }
+        }
+
+        .shop-count {
+            position: absolute;
+            top: -0.45rem;
+            right: -0.55rem;
+            display: grid;
+            min-width: 1rem;
+            height: 1rem;
+            padding: 0 0.2rem;
+            place-items: center;
+            border-radius: 9999px;
+            background: #e7d8b1;
+            color: #111;
+            font: 600 0.6rem/1 Inter, sans-serif;
+        }
+
+        #shop-panel {
+            transform: translateX(105%);
+            transition: transform 0.4s cubic-bezier(0.2,0.7,0.25,1);
+        }
+
+        #shop-panel.open {
+            transform: translateX(0);
+        }
+
+        .shop-panel-item {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .shop-panel-item img {
+            width: 3.5rem;
+            height: 4.5rem;
+            object-fit: contain;
+        }
+
+        #order-cart-whatsapp[hidden] {
+            display: none;
+        }
+
+        #checkout-overlay {
+            background: rgba(0,0,0,0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .checkout-input {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 0.8rem;
+            background: rgba(255,255,255,0.045);
+            padding: 0.8rem 0.9rem;
+            color: #fff;
+            outline: none;
+        }
+
+        .checkout-input:focus {
+            border-color: rgba(231,216,177,0.75);
+        }
+
+        .product-card .variant-picker {
+            position: relative;
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .product-variant {
+            display: none;
+        }
+
+        .variant-picker-button {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            height: 3.25rem;
+            padding: 0 2.75rem 0 1rem;
+            color: #f5f0e5;
+            background-color: rgba(18,18,18,0.58);
+            border: 1px solid rgba(231,216,177,0.24);
+            border-radius: 1rem;
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 24px rgba(0,0,0,0.2);
+            cursor: pointer;
+            line-height: 1.25;
+            text-align: left;
+            font: inherit;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .variant-picker-button:hover,
+        .variant-picker-button[aria-expanded="true"] {
+            border-color: rgba(231,216,177,0.5);
+            background-color: rgba(35,32,25,0.7);
+        }
+
+        .variant-picker-button:focus-visible {
+            border-color: #e7d8b1;
+            box-shadow: 0 0 0 3px rgba(231,216,177,0.14), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .variant-picker-chevron {
+            width: 1.1rem;
+            height: 1.1rem;
+            flex: none;
+            color: #e7d8b1;
+            transition: transform 0.2s ease;
+        }
+
+        .variant-picker-button[aria-expanded="true"] .variant-picker-chevron {
+            transform: rotate(180deg);
+        }
+
+        .variant-menu {
+            position: fixed;
+            z-index: 90;
+            display: grid;
+            gap: 0.25rem;
+            max-height: 12rem;
+            overflow-y: auto;
+            padding: 0.4rem;
+            border: 1px solid rgba(231,216,177,0.3);
+            border-radius: 1rem;
+            color: #f5f0e5;
+            background: rgba(12,12,12,0.82);
+            -webkit-backdrop-filter: blur(22px);
+            backdrop-filter: blur(22px);
+            box-shadow: 0 18px 48px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .variant-menu[hidden] {
+            display: none;
+        }
+
+        .variant-menu-option {
+            width: 100%;
+            border: 1px solid transparent;
+            border-radius: 0.7rem;
+            padding: 0.75rem 0.85rem;
+            color: #e8e4dc;
+            background: transparent;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+            transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .variant-menu-option:hover,
+        .variant-menu-option:focus-visible,
+        .variant-menu-option[aria-selected="true"] {
+            border-color: rgba(231,216,177,0.22);
+            color: #fff;
+            background: rgba(231,216,177,0.12);
+            outline: none;
+        }
+
+        .checkout-input::placeholder {
+            color: rgba(255,255,255,0.34);
+        }
+
+        .payment-choice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 1rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .payment-choice:has(input:checked) {
+            border-color: rgba(231,216,177,0.7);
+            background: rgba(231,216,177,0.07);
+        }
+
+        #search-overlay {
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .search-result {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1rem;
+            background: rgba(255,255,255,0.035);
+            padding: 1rem 1.1rem;
+            text-align: left;
+            transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+        }
+
+        .search-result:hover,
+        .search-result:focus-visible {
+            transform: translateY(-1px);
+            border-color: rgba(255,255,255,0.28);
+            background: rgba(255,255,255,0.075);
+            outline: none;
+        }
+
+        .search-highlight {
+            animation: search-highlight 1.6s ease-out;
+        }
+
+        @keyframes search-highlight {
+            0%, 100% { box-shadow: none; }
+            25%, 65% { box-shadow: 0 0 0 2px rgba(231,216,177,0.75), 0 0 34px rgba(231,216,177,0.25); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .search-highlight { animation: none; }
+        }
+
+        /* Subtle smoke overlay for the hero */
+        .smoke-overlay {
+            background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.03) 0%, transparent 60%);
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 4.2rem;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.22));
+        }
+
+        .brand-logo-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+            padding: 0;
+        }
+
+        .brand-logo-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            border-radius: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            flex-shrink: 0;
+            padding: 0;
+            margin: 0 auto;
+        }
+
+        .brand-logo-badge.nav-logo {
+            width: 3.6rem;
+            height: 3.6rem;
+        }
+
+        .brand-logo-badge.hero-logo {
+            width: min(32vw, 16rem);
+            height: min(32vw, 16rem);
+            margin: 0 auto 0.8rem;
+        }
+
+        .brand-logo-badge img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+        }
+
+        .brand-wordmark {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            letter-spacing: 0.44rem;
+            color: rgba(255,255,255,0.96);
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .brand-lockup.hero {
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .brand-lockup.hero .brand-mark {
+            width: min(38vw, 21rem);
+        }
+
+        .brand-lockup.hero .brand-wordmark {
+            font-size: clamp(2.2rem, 6vw, 6rem);
+            letter-spacing: 0.35em;
+            margin-left: 0.35em;
+        }
+
+        .brand-subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.9rem;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="font-inter antialiased selection:bg-gray-800 selection:text-white">
+
+    <!-- Ghost Cursor Container -->
+    <div id="ghost-cursor">
+        <div class="ghost-orb" id="orb"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 top-0 transition-all duration-300" id="navbar">
+        <div class="navbar-inner relative max-w-7xl mx-auto px-6 py-6 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-6 items-center">
+            <a href="#home" class="header-brand" aria-label="GLOOMS home">
+                <span class="brand-logo-badge">
+                    <img class="brand-logo-image" src="./glooms-primary-logo-mark.png" alt="" />
+                </span>
+                <span class="header-brand-wordmark">GLOOMS</span>
+            </a>
+            <p class="header-tagline">A ghost in every breath</p>
+            <div class="header-actions flex items-center justify-end gap-4 text-xl text-gray-400">
+                <div class="hidden xl:flex space-x-6 mr-2 text-xs uppercase tracking-widest">
+                    <a href="#home" class="hover:text-white transition-colors">Home</a>
+                    <a href="#collection" class="hover:text-white transition-colors">Collection</a>
+                    <a href="#about" class="hover:text-white transition-colors">About</a>
+                    <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+                </div>
+                <button type="button" class="header-search hover:text-white transition-colors" id="open-search" aria-label="Search the website"><i class="ph ph-magnifying-glass"></i></button>
+                <button type="button" class="relative inline-flex h-8 w-8 items-center justify-center hover:text-white transition-colors" data-open-panel="wishlist" aria-label="Open wishlist">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+                    </svg>
+                    <span class="shop-count" id="wishlist-count">0</span>
+                </button>
+                <button type="button" class="relative inline-flex h-8 w-8 items-center justify-center hover:text-white transition-colors" data-open-panel="cart" aria-label="Open shopping cart">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 8h14l1 13H4L5 8Z"></path>
+                        <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
+                    </svg>
+                    <span class="shop-count" id="cart-count">0</span>
+                </button>
+                <button type="button" id="open-community-login" class="community-login" aria-haspopup="dialog" aria-controls="community-login-overlay">
+                    <i class="ph ph-ghost text-lg" aria-hidden="true"></i>
+                    <span id="community-login-button-label">Log in / Sign up</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <div class="smoke-overlay"></div>
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center">
+            <div class="brand-lockup hero reveal" aria-label="GLOOMS logo">
+                <span class="brand-logo-badge hero-logo">
+                    <img class="brand-logo-image" src="./glooms-primary-logo-mark.png" alt="GLOOMS luxury perfume logo" />
+                </span>
+            </div>
+            <h1 class="text-6xl md:text-8xl lg:text-9xl font-cinzel mb-6 tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-gray-300 to-gray-700 leading-none reveal">
+                SCENTS<br>BEYOND<br>THE LIVING
+            </h1>
+            <p class="text-gray-400 text-lg md:text-xl font-light tracking-widest mb-10 max-w-xl mx-auto italic reveal" style="transition-delay: 200ms;">
+                "Not just a fragrance, it's a presence."
+            </p>
+            <a href="#collection" class="reveal inline-block border border-gray-600 px-10 py-4 text-sm uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-500" style="transition-delay: 400ms;">
+                Explore Collection <i class="ph ph-arrow-right ml-2 inline-block align-middle"></i>
+            </a>
+        </div>
+        
+        <!-- Subtle gradient at bottom to blend into next section -->
+        <div class="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-black to-transparent pointer-events-none"></div>
+    </section>
+
+    <!-- Divider -->
+    <div class="w-full flex justify-center py-10 opacity-30">
+        <div class="w-px h-24 bg-gradient-to-b from-transparent via-white to-transparent"></div>
+    </div>
+
+    <!-- Collection Section -->
+    <section id="collection" class="py-24 px-6 relative z-10 bg-black">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-end mb-16 border-b border-gray-800 pb-8 reveal">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-cinzel mb-4">The Collection</h2>
+                    <p class="text-gray-500 tracking-wide text-sm md:text-base">Find your signature haunting.</p>
+                </div>
+                <div class="hidden md:block text-xs uppercase tracking-[0.2em] text-gray-500">
+                    10 Manifestations
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 gap-y-8">
+                <div class="product-card group relative p-8 reveal" data-product-id="polo" style="--glow-color: #0b3d8a;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add AZUREON to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082980-removebg-preview.png" alt="AZUREON blue perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">AZUREON</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Deep Blue Aura</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="oud" style="--glow-color: #8d4a14; transition-delay: 100ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add NOIR OUD to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082979-removebg-preview.png" alt="NOIR OUD perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">NOIR OUD</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Rich Gold Aura</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="rose" style="--glow-color: #cc355d; transition-delay: 200ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add ROSÉ to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082978-removebg-preview.png" alt="ROSÉ perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">ROSÉ</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Crimson Aura</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="shanaya" style="--glow-color: #6d2bb5; transition-delay: 300ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add VESPER to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082973-removebg-preview.png" alt="VESPER purple perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">VESPER</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Mystic Purple</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="mix-fruit" style="--glow-color: #e68a12; transition-delay: 0ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add IGNIS to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082977-removebg-preview.png" alt="IGNIS orange perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">IGNIS</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Vibrant Orange</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="azaro" style="--glow-color: #2ccadf; transition-delay: 100ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add MALACHITE to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082974-removebg-preview.png" alt="MALACHITE green perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">MALACHITE</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Silver Aura</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="velvet" style="--glow-color: #a11b34; transition-delay: 200ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add SANGUINE to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082975-removebg-preview.png" alt="SANGUINE red perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">SANGUINE</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Deep Maroon</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="magnet" style="--glow-color: #0d4d55; transition-delay: 300ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add OBSIDIAN to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./1000082976-removebg-preview.png" alt="OBSIDIAN black perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">OBSIDIAN</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Electric Teal</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-product-id="vanilla" style="--glow-color: #d4aa78; transition-delay: 400ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add LUNARA to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual mb-8 relative">
+                        <img class="product-image" src="./glooms-vanilla-bottle.png" alt="LUNARA white perfume bottle" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">LUNARA</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">Silken Cream</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹199 <s class="text-xs text-gray-500/80">₹279</s> <span class="text-[10px] text-gray-500">(25 ml)</span></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative p-8 reveal" data-default-variant="combo" data-product-type="combo" style="--glow-color: #b38a43; transition-delay: 500ms;">
+                    <button type="button" class="wishlist-toggle absolute top-4 right-4 z-20" aria-label="Add Four Bottle Combo to wishlist"><i class="ph ph-heart text-xl"></i></button>
+                    <div class="product-visual combo-product-visual mb-8 relative">
+                        <img class="product-image combo-product-image" src="./Four Colorful Glooms Perfume Bottles (1).png" alt="Four colorful Glooms perfume bottles in a 40 ml combo" />
+                        <div class="absolute inset-0 bg-[var(--glow-color)] opacity-0 group-hover:opacity-10 blur-3xl transition-opacity duration-700 rounded-full"></div>
+                    </div>
+                    <div class="text-center relative z-10">
+                        <h3 class="font-cinzel text-xl tracking-widest mb-1">Four Bottle Combo</h3>
+                        <p class="text-xs text-gray-400 mb-4 uppercase tracking-[0.2em]">4 × 10 ml · Total 40 ml</p>
+                        <div class="flex justify-center gap-4 text-sm mb-6">
+                            <span class="text-white">₹299 <s class="text-xs text-gray-500/80">₹499</s></span>
+                        </div>
+                        <button type="button" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="w-full flex justify-center py-10 bg-black opacity-30">
+        <div class="w-px h-24 bg-gradient-to-b from-transparent via-white to-transparent"></div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-black relative overflow-hidden flex items-center justify-center min-h-[70vh]">
+        <!-- Ghostly background element -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gray-900 rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
+        
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h4 class="text-sm uppercase tracking-[0.4em] text-gray-500 mb-6 reveal">Our Story</h4>
+            <h2 class="text-4xl md:text-6xl font-cinzel mb-10 text-white leading-tight reveal" style="transition-delay: 100ms;">
+                CRAFTED FOR<br>THE UNSEEN
+            </h2>
+            <p class="text-gray-400 text-lg font-light leading-relaxed mb-12 max-w-2xl mx-auto reveal" style="transition-delay: 200ms;">
+                GLOOMS was born from a singular belief — that a fragrance isn't just something you wear, it's something you feel. It is the lingering spirit of an unforgettable moment. We craft perfumes for the dreamers, the outcasts, and those who embrace the beauty of the shadows.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 text-sm uppercase tracking-widest text-gray-500 max-w-lg mx-auto border-t border-gray-800 pt-10 reveal" style="transition-delay: 300ms;">
+                <div>
+                    <span class="block text-xs mb-1 opacity-50">Founder</span>
+                    <span class="text-white font-medium">Deepanshu Goyal</span>
+                </div>
+                <div>
+                    <span class="block text-xs mb-1 opacity-50">Co-Founder</span>
+                    <span class="text-white font-medium">Sahil</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer id="contact" class="bg-[#030303] border-t border-gray-900 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 mb-16 reveal">
+            
+            <!-- Brand -->
+            <div>
+                <a href="#" class="text-3xl font-cinzel tracking-widest text-white mb-6 block">GLOOMS</a>
+                <p class="text-gray-500 text-sm leading-relaxed max-w-xs">
+                    Scents that haunt the memory long after you've left the room. Made in India.
+                </p>
+            </div>
+
+            <!-- Contact -->
+            <div>
+                <h4 class="text-white uppercase tracking-widest text-sm mb-6 font-cinzel">Visit The Shadows</h4>
+                <address class="text-gray-500 text-sm not-italic leading-relaxed">
+                    Talab Chawak,<br>
+                    Hassanpur, Near Police Station<br>
+                    121107, Palwal<br>
+                    Haryana, India
+                </address>
+            </div>
+
+            <!-- Socials -->
+            <div>
+                <h4 class="text-white uppercase tracking-widest text-sm mb-6 font-cinzel">Connect</h4>
+                <ul class="space-y-4">
+                    <li>
+                        <a href="https://wa.me/918168084724" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-white flex items-center gap-3 transition-colors text-sm">
+                            <i class="ph-fill ph-whatsapp-logo text-xl"></i> +91 8168084724
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://wa.me/917015349773" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-white flex items-center gap-3 transition-colors text-sm">
+                            <i class="ph-fill ph-whatsapp-logo text-xl"></i> +91 7015349773
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.instagram.com/glooms.of.india?xtok=MTF5YTJlMXZzbjZxMg==" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-white flex items-center gap-3 transition-colors text-sm">
+                            <i class="ph-fill ph-instagram-logo text-xl"></i> @glooms.of.india
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mx-auto mb-16 grid max-w-7xl grid-cols-1 gap-10 px-6 md:grid-cols-2">
+            <form id="contact-form" class="space-y-3 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+                <h4 class="font-cinzel text-sm uppercase tracking-widest text-white">Send us a message</h4>
+                <label class="sr-only" for="contact-name">Your name</label>
+                <input id="contact-name" name="name" class="checkout-input" autocomplete="name" minlength="2" maxlength="100" placeholder="Your name" required />
+                <label class="sr-only" for="contact-email">Email address</label>
+                <input id="contact-email" name="email" class="checkout-input" type="email" autocomplete="email" maxlength="254" placeholder="Email address" required />
+                <label class="sr-only" for="contact-phone">Phone number</label>
+                <input id="contact-phone" name="phone" class="checkout-input" type="tel" autocomplete="tel" maxlength="20" placeholder="Phone number (optional)" />
+                <label class="sr-only" for="contact-subject">Subject</label>
+                <input id="contact-subject" name="subject" class="checkout-input" minlength="2" maxlength="150" placeholder="Subject" required />
+                <label class="sr-only" for="contact-message">Your message</label>
+                <textarea id="contact-message" name="message" class="checkout-input min-h-28 resize-y" minlength="10" maxlength="5000" placeholder="Your message" required></textarea>
+                <button type="submit" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Send message <i class="ph ph-paper-plane-tilt"></i></button>
+                <p id="contact-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+            </form>
+
+            <form id="newsletter-form" class="h-fit space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+                <h4 class="font-cinzel text-sm uppercase tracking-widest text-white">Letters from the shadows</h4>
+                <p class="text-sm leading-relaxed text-gray-400">Join the GLOOMS newsletter for brand and fragrance updates.</p>
+                <label class="sr-only" for="newsletter-email">Email address</label>
+                <input id="newsletter-email" name="email" class="checkout-input" type="email" autocomplete="email" maxlength="254" placeholder="Email address" required />
+                <button type="submit" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Subscribe <i class="ph ph-envelope-simple"></i></button>
+                <button id="newsletter-unsubscribe" type="button" class="hidden text-xs text-gray-400 underline hover:text-white">Unsubscribe this email</button>
+                <p id="newsletter-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-700 tracking-widest uppercase">
+            <p>&copy; 2024 GLOOMS. All Rights Reserved.</p>
+            <p class="mt-4 md:mt-0">Scents Beyond The Living</p>
+        </div>
+    </footer>
+
+    <button type="button" id="shop-panel-backdrop" class="fixed inset-0 z-40 hidden bg-black/65 backdrop-blur-sm" aria-label="Close shopping panel"></button>
+    <aside id="shop-panel" class="fixed right-0 top-0 z-[60] flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#090909]/95 p-6 text-white shadow-2xl backdrop-blur-2xl" aria-hidden="true" inert>
+        <div class="mb-4 flex shrink-0 items-center justify-between border-b border-white/10 pb-5">
+            <h2 id="shop-panel-title" class="font-cinzel text-xl tracking-[0.18em]">Wishlist</h2>
+            <button type="button" id="close-shop-panel" class="rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close panel">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+        <div id="shop-panel-items" class="min-h-28 flex-1 overflow-y-auto"></div>
+        <section id="cart-delivery-section" class="hidden min-h-0 flex-1 space-y-3 overflow-y-auto border-t border-white/10 py-4" aria-labelledby="cart-delivery-heading">
+            <h3 id="cart-delivery-heading" class="font-cinzel text-sm tracking-widest">Delivery address</h3>
+            <p class="text-xs leading-relaxed text-gray-500">Enter your address here for WhatsApp orders, or continue to secure checkout and review it there.</p>
+            <form id="cart-address-form" class="space-y-3">
+                <label class="sr-only" for="cart-delivery-name">Full name</label>
+                <input id="cart-delivery-name" class="checkout-input" autocomplete="name" minlength="2" maxlength="100" placeholder="Full name" required />
+                <label class="sr-only" for="cart-delivery-address">House, street, and area</label>
+                <input id="cart-delivery-address" class="checkout-input" autocomplete="street-address" minlength="5" maxlength="200" placeholder="House / flat, street, area" required />
+                <label class="sr-only" for="cart-delivery-landmark">Landmark</label>
+                <input id="cart-delivery-landmark" class="checkout-input" autocomplete="off" minlength="2" maxlength="200" placeholder="Landmark" required />
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="sr-only" for="cart-delivery-city">City</label>
+                    <input id="cart-delivery-city" class="checkout-input" autocomplete="address-level2" minlength="2" maxlength="80" placeholder="City" required />
+                    <label class="sr-only" for="cart-delivery-state">State</label>
+                    <input id="cart-delivery-state" class="checkout-input" autocomplete="address-level1" minlength="2" maxlength="80" placeholder="State" required />
+                </div>
+                <label class="sr-only" for="cart-delivery-postal">6-digit PIN code</label>
+                <input id="cart-delivery-postal" class="checkout-input" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" minlength="6" maxlength="6" placeholder="6-digit PIN code" required />
+            </form>
+        </section>
+        <div class="shrink-0 border-t border-white/10 pt-3">
+            <div id="shop-panel-total" class="mb-3 text-sm text-gray-300"></div>
+            <button type="button" id="start-checkout" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Continue to secure checkout <i class="ph ph-lock-key"></i></button>
+            <a id="order-cart-whatsapp" class="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/30 py-3 text-xs uppercase tracking-widest text-emerald-100 transition hover:border-emerald-400/70 hover:bg-emerald-900/40" target="_blank" rel="noopener noreferrer" hidden>
+                Order on WhatsApp <i class="ph ph-whatsapp-logo text-base"></i>
+            </a>
+            <button type="button" id="open-order-tracking" class="mt-3 w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest text-gray-200 transition hover:border-white hover:text-white">
+                Track your order <i class="ph ph-map-pin-line ml-1"></i>
+            </button>
+            <p class="mt-3 text-center text-xs text-gray-500">Or send your cart to us on WhatsApp to confirm your order.</p>
+        </div>
+    </aside>
+    <div id="shop-status" class="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-full border border-white/15 bg-black/90 px-5 py-3 text-sm text-white opacity-0 shadow-xl transition-opacity duration-300" role="status" aria-live="polite"></div>
+
+    <div id="product-details-overlay" class="fixed inset-0 z-[110] hidden overflow-y-auto bg-black/80 px-4 py-6 text-white backdrop-blur-xl sm:py-10" aria-hidden="true" inert>
+        <section class="mx-auto mt-6 w-full max-w-2xl rounded-3xl border border-white/10 bg-[#090909]/95 p-5 shadow-2xl sm:mt-12 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="product-details-title">
+            <div class="mb-5 flex items-start justify-between border-b border-white/10 pb-5">
+                <div class="flex min-w-0 items-center gap-4">
+                    <img id="product-details-image" class="h-28 w-20 shrink-0 object-contain sm:h-36 sm:w-24" alt="" />
+                    <div class="min-w-0">
+                        <p id="product-details-collection" class="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d4af37]"></p>
+                        <h2 id="product-details-title" class="font-cinzel text-xl tracking-widest sm:text-2xl"></h2>
+                        <p id="product-details-tagline" class="mt-2 text-sm text-gray-300"></p>
+                        <p id="product-details-moods" class="mt-1 text-[10px] uppercase tracking-widest text-gray-500"></p>
+                    </div>
+                </div>
+                <button type="button" id="close-product-details" class="ml-3 shrink-0 rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close fragrance details">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div id="product-details-content" class="max-h-[58vh] space-y-5 overflow-y-auto pr-2">
+                <p id="product-details-description" class="text-sm leading-relaxed text-gray-300"></p>
+                <div id="product-details-notes" class="space-y-3"></div>
+                <p id="product-details-personality" class="text-sm leading-relaxed text-gray-300"></p>
+                <p id="product-details-best-for" class="text-sm leading-relaxed text-gray-300"></p>
+            </div>
+            <div class="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p id="product-details-price" class="text-sm text-gray-300"></p>
+                <button type="button" id="product-details-add-cart" class="cart-button px-6 py-3 text-xs uppercase tracking-widest">Add to Cart <i class="ph ph-shopping-bag"></i></button>
+            </div>
+        </section>
+    </div>
+
+    <div id="order-tracking-overlay" class="fixed inset-0 z-[100] hidden overflow-y-auto bg-black/80 px-4 py-6 text-white backdrop-blur-xl sm:py-10" aria-hidden="true" inert>
+        <section class="mx-auto mt-8 w-full max-w-xl rounded-3xl border border-white/10 bg-[#090909]/95 p-5 shadow-2xl sm:mt-16 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="order-tracking-title">
+            <div class="mb-6 flex items-start justify-between border-b border-white/10 pb-5">
+                <div>
+                    <p class="mb-2 text-[10px] uppercase tracking-[0.35em] text-gray-500">GLOOMS delivery updates</p>
+                    <h2 id="order-tracking-title" class="font-cinzel text-xl tracking-widest">Track your order</h2>
+                </div>
+                <button type="button" id="close-order-tracking" class="rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close order tracking">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <p class="mb-4 text-sm leading-relaxed text-gray-400">Verify the phone number used for your order. Your order status refreshes automatically while this window is open.</p>
+            <form id="order-tracking-phone-form" class="space-y-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                    <label class="sr-only" for="order-tracking-phone">Mobile number with country code</label>
+                    <input id="order-tracking-phone" class="checkout-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required />
+                    <button id="send-order-tracking-code" type="button" class="rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-widest transition hover:border-white">Send OTP</button>
+                </div>
+                <div id="order-tracking-otp-entry" class="hidden grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                    <label class="sr-only" for="order-tracking-otp">One-time verification code</label>
+                    <input id="order-tracking-otp" class="checkout-input" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit OTP" />
+                    <button type="submit" id="verify-order-tracking-phone" class="cart-button py-3 text-xs uppercase tracking-widest">View my orders</button>
+                </div>
+            </form>
+            <p id="order-tracking-status" class="mt-4 text-sm text-gray-400" role="status" aria-live="polite">WhatsApp enquiries are not trackable here until an order is placed through secure checkout.</p>
+            <div id="tracked-orders" class="mt-5 space-y-4" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <div id="community-login-overlay" class="fixed inset-0 z-[100] hidden overflow-y-auto px-4 py-6 text-white sm:py-10" aria-hidden="true" inert>
+        <section class="mx-auto mt-12 w-full max-w-md rounded-3xl border border-white/10 bg-[#090909]/95 p-6 shadow-2xl backdrop-blur-2xl sm:mt-20 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="community-login-title">
+            <div class="mb-6 flex items-start justify-between border-b border-white/10 pb-5">
+                <div>
+                    <p class="mb-2 text-[10px] uppercase tracking-[0.35em] text-gray-500">GLOOMS members</p>
+                    <h2 id="community-login-title" class="font-cinzel text-xl tracking-widest">Log in or sign up</h2>
+                </div>
+                <button type="button" id="close-community-login" class="rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close account dialog">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <form id="community-login-form" class="space-y-4">
+                <p class="text-sm leading-relaxed text-gray-400">Log in or create your GLOOMS account with your email and password. Add a delivery address to your profile after signing up.</p>
+                <label class="sr-only" for="community-login-email">Email address</label>
+                <input id="community-login-email" name="email" class="checkout-input" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required />
+                <label class="sr-only" for="community-login-password">Password</label>
+                <input id="community-login-password" name="password" class="checkout-input" type="password" autocomplete="current-password" minlength="8" placeholder="Password (at least 8 characters)" required />
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="community-login-submit" class="cart-button py-3 text-xs uppercase tracking-widest">Log in <i class="ph ph-sign-in"></i></button>
+                    <button type="button" id="community-sign-up" class="w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest transition hover:border-white">Sign up <i class="ph ph-user-plus"></i></button>
+                </div>
+                <button type="button" id="community-forgot-password" class="text-xs text-gray-400 underline hover:text-white">Forgot password?</button>
+                <p id="community-login-status" class="text-sm text-gray-400" role="status" aria-live="polite">Use your email and password to log in, or create a new account.</p>
+            </form>
+            <form id="community-whatsapp-login-form" class="mt-5 space-y-3 border-t border-white/10 pt-5">
+                <div>
+                    <h3 class="font-cinzel text-sm tracking-widest">Log in with WhatsApp</h3>
+                    <p class="mt-1 text-xs leading-relaxed text-gray-500">Enter your mobile number and we’ll send a one-time code to WhatsApp. First-time users get an account after verification.</p>
+                </div>
+                <label class="sr-only" for="community-whatsapp-phone">Mobile number with country code</label>
+                <input id="community-whatsapp-phone" class="checkout-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required />
+                <button type="submit" id="community-whatsapp-send-code" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Send WhatsApp code <i class="ph ph-whatsapp-logo"></i></button>
+                <div id="community-whatsapp-otp-entry" class="hidden space-y-3">
+                    <label class="sr-only" for="community-whatsapp-otp">WhatsApp verification code</label>
+                    <input id="community-whatsapp-otp" class="checkout-input" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" />
+                    <button type="submit" id="community-whatsapp-verify" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Verify &amp; log in <i class="ph ph-sign-in"></i></button>
+                </div>
+                <p id="community-whatsapp-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+            </form>
+            <form id="community-password-recovery" class="hidden space-y-4">
+                <p class="text-sm text-gray-400">Choose a new password for your account.</p>
+                <label class="sr-only" for="community-new-password">New password</label>
+                <input id="community-new-password" class="checkout-input" type="password" autocomplete="new-password" minlength="8" placeholder="New password (at least 8 characters)" required />
+                <button type="submit" class="cart-button w-full py-3 text-xs uppercase tracking-widest">Update password</button>
+                <p id="community-password-recovery-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+            </form>
+            <div id="community-account" class="hidden space-y-4">
+                <p id="community-account-email" class="break-all text-sm text-gray-300"></p>
+                <form id="community-profile-form" class="space-y-3">
+                    <label class="sr-only" for="community-profile-name">Full name</label>
+                    <input id="community-profile-name" name="full_name" class="checkout-input" autocomplete="name" minlength="2" maxlength="100" placeholder="Full name" required />
+                    <p class="text-xs uppercase tracking-widest text-gray-500">Saved delivery address (optional)</p>
+                    <label class="sr-only" for="community-profile-address">House, street, and area</label>
+                    <input id="community-profile-address" class="checkout-input" autocomplete="street-address" minlength="5" maxlength="200" placeholder="House, street, and area" />
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="sr-only" for="community-profile-city">City</label>
+                        <input id="community-profile-city" class="checkout-input" autocomplete="address-level2" minlength="2" maxlength="80" placeholder="City" />
+                        <label class="sr-only" for="community-profile-state">State</label>
+                        <input id="community-profile-state" class="checkout-input" autocomplete="address-level1" minlength="2" maxlength="80" placeholder="State" />
+                    </div>
+                    <label class="sr-only" for="community-profile-postal">PIN code</label>
+                    <input id="community-profile-postal" class="checkout-input" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6-digit PIN code" />
+                    <button type="submit" class="w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest transition hover:border-white">Save profile</button>
+                </form>
+                <form id="community-change-password-form" class="space-y-3 border-t border-white/10 pt-4">
+                    <label class="sr-only" for="community-change-password">New password</label>
+                    <input id="community-change-password" class="checkout-input" type="password" autocomplete="new-password" minlength="8" placeholder="New password (at least 8 characters)" required />
+                    <button type="submit" class="w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest transition hover:border-white">Change password</button>
+                </form>
+                <button type="button" id="community-load-orders" class="w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest transition hover:border-white">View order history</button>
+                <div id="community-order-history" class="hidden max-h-56 space-y-3 overflow-y-auto text-sm text-gray-300" aria-live="polite"></div>
+                <p id="community-profile-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+                <button type="button" id="community-sign-out" class="w-full rounded-full border border-white/20 py-3 text-xs uppercase tracking-widest transition hover:border-white">Sign out <i class="ph ph-sign-out"></i></button>
+                <p id="community-account-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+    </div>
+
+    <div id="checkout-overlay" class="fixed inset-0 z-[90] hidden overflow-y-auto px-4 py-6 text-white sm:py-10" aria-hidden="true">
+        <section class="mx-auto w-full max-w-2xl rounded-3xl border border-white/10 bg-[#090909]/95 p-5 shadow-2xl sm:p-8" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            <div class="mb-6 flex items-start justify-between border-b border-white/10 pb-5">
+                <div>
+                    <p class="mb-2 text-[10px] uppercase tracking-[0.35em] text-gray-500">Secure GLOOMS checkout</p>
+                    <h2 id="checkout-title" class="font-cinzel text-2xl tracking-widest">Delivery & payment</h2>
+                </div>
+                <button type="button" id="close-checkout" class="rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close checkout">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form id="checkout-form" class="space-y-7">
+                <section class="space-y-4" aria-labelledby="phone-login-heading">
+                    <div>
+                        <h3 id="phone-login-heading" class="font-cinzel text-sm tracking-widest">1. Verify your mobile number</h3>
+                        <p class="mt-1 text-xs text-gray-500">We’ll text you a one-time login code to confirm your order.</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                        <label class="sr-only" for="checkout-phone">Mobile number with country code</label>
+                        <input id="checkout-phone" class="checkout-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required />
+                        <button type="button" id="send-phone-code" class="rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-widest transition hover:border-white">Send OTP</button>
+                    </div>
+                    <div id="otp-entry" class="hidden grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                        <label class="sr-only" for="checkout-otp">One-time verification code</label>
+                        <input id="checkout-otp" class="checkout-input" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit OTP" />
+                        <button type="button" id="verify-phone-code" class="rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-widest transition hover:border-white">Verify phone</button>
+                    </div>
+                    <p id="phone-verification-status" class="text-xs text-gray-400" role="status" aria-live="polite">Your mobile number must be verified before ordering.</p>
+                </section>
+
+                <fieldset id="shipping-fields" class="space-y-4">
+                    <legend class="mb-3 font-cinzel text-sm tracking-widest">2. Delivery address</legend>
+                    <p class="text-xs text-gray-500">You can enter your delivery address before verifying your phone. Phone verification is still required to place the order.</p>
+                    <label class="sr-only" for="shipping-name">Full name</label>
+                    <input id="shipping-name" name="fullName" class="checkout-input" autocomplete="name" minlength="2" maxlength="100" placeholder="Full name" required />
+                    <label class="sr-only" for="shipping-address-1">Address line 1</label>
+                    <input id="shipping-address-1" name="addressLine1" class="checkout-input" autocomplete="address-line1" minlength="5" maxlength="200" placeholder="House / flat, street, area" required />
+                    <label class="sr-only" for="shipping-address-2">Address line 2</label>
+                    <input id="shipping-address-2" name="addressLine2" class="checkout-input" autocomplete="address-line2" maxlength="200" placeholder="Landmark (optional)" />
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="sr-only" for="shipping-city">City</label>
+                        <input id="shipping-city" name="city" class="checkout-input" autocomplete="address-level2" minlength="2" maxlength="80" placeholder="City" required />
+                        <label class="sr-only" for="shipping-state">State</label>
+                        <input id="shipping-state" name="state" class="checkout-input" autocomplete="address-level1" minlength="2" maxlength="80" placeholder="State" required />
+                    </div>
+                    <label class="sr-only" for="shipping-postal">6-digit PIN code</label>
+                    <input id="shipping-postal" name="postalCode" class="checkout-input" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" minlength="6" maxlength="6" placeholder="6-digit PIN code" required />
+                    <label class="flex items-start gap-3 text-xs leading-relaxed text-gray-400">
+                        <input id="save-shipping-address" type="checkbox" class="mt-0.5 accent-[#d4af37]" checked />
+                        <span>Save this address to my account for future orders. The delivery address is stored with this order either way.</span>
+                    </label>
+                    <p id="shipping-address-status" class="text-xs text-gray-500" role="status" aria-live="polite"></p>
+                </fieldset>
+
+                <fieldset id="payment-fields" class="space-y-3" disabled>
+                    <legend class="mb-3 font-cinzel text-sm tracking-widest">3. Choose payment</legend>
+                    <label class="payment-choice">
+                        <input type="radio" name="paymentMethod" value="razorpay" checked />
+                        <span>
+                            <span class="block text-sm text-white">Pay online securely</span>
+                            <span class="mt-1 block text-xs leading-relaxed text-gray-400">UPI, cards, netbanking and wallets available through Razorpay, subject to your account setup.</span>
+                        </span>
+                    </label>
+                    <label class="payment-choice">
+                        <input type="radio" name="paymentMethod" value="cod" />
+                        <span>
+                            <span class="block text-sm text-white">Cash on delivery</span>
+                            <span class="mt-1 block text-xs text-gray-400">Pay when your perfume is delivered.</span>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <div class="border-t border-white/10 pt-5">
+                    <p id="checkout-total" class="mb-4 text-right text-sm text-gray-300"></p>
+                    <button type="submit" id="place-order" class="cart-button w-full py-3 text-xs uppercase tracking-widest" disabled>Verify your phone to continue <i class="ph ph-lock-key"></i></button>
+                    <p id="checkout-error" class="mt-3 hidden text-sm text-rose-300" role="alert"></p>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div id="search-overlay" class="fixed inset-0 z-[80] hidden overflow-y-auto px-4 py-10 sm:py-16" aria-hidden="true">
+        <section class="mx-auto w-full max-w-2xl rounded-3xl border border-white/10 bg-[#090909]/95 p-5 text-white shadow-2xl sm:p-8" role="dialog" aria-modal="true" aria-labelledby="search-title">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <p class="mb-2 text-[10px] uppercase tracking-[0.35em] text-gray-500">GLOOMS discovery</p>
+                    <h2 id="search-title" class="font-cinzel text-2xl tracking-widest">Search the website</h2>
+                </div>
+                <button type="button" id="close-search" class="rounded-full border border-white/15 p-2 text-gray-300 transition hover:border-white hover:text-white" aria-label="Close search">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <label for="site-search-input" class="sr-only">Search fragrances and website content</label>
+            <div class="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 focus-within:border-white/40">
+                <i class="ph ph-magnifying-glass text-xl text-gray-400" aria-hidden="true"></i>
+                <input id="site-search-input" type="search" autocomplete="off" placeholder="Try a fragrance, scent, story, or location..." class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-600" />
+                <button type="button" id="clear-search" class="hidden text-xs uppercase tracking-widest text-gray-400 hover:text-white" aria-label="Clear search">Clear</button>
+            </div>
+            <p id="search-help" class="mt-3 text-xs text-gray-500" aria-live="polite">Search fragrances, scent descriptions, our story, and contact information.</p>
+            <div id="search-results" class="mt-5 space-y-3" role="list"></div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Interactive Scripts -->
+    <script>
+        // 1. Ghost Cursor Effect
+        const ghostOrb = document.getElementById('orb');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let ghostX = mouseX;
+        let ghostY = mouseY;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // Smooth animation loop using linear interpolation (lerp)
+        function animateGhost() {
+            // Speed of following (lower is slower/smoother)
+            const ease = 0.05; 
+            
+            ghostX += (mouseX - ghostX) * ease;
+            ghostY += (mouseY - ghostY) * ease;
+            
+            // Apply translation. Orb is translated from its center due to negative margins in CSS.
+            ghostOrb.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
+            
+            requestAnimationFrame(animateGhost);
+        }
+        animateGhost();
+
+        // 2. Scroll Reveal Animations using Intersection Observer
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealOptions = {
+            threshold: 0.08,
+            rootMargin: "0px 0px -40px 0px"
+        };
+
+        const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('active');
+                observer.unobserve(entry.target); // Reveal only once
+            });
+        }, revealOptions);
+
+        revealElements.forEach(el => {
+            revealOnScroll.observe(el);
+        });
+
+        // 3. Navbar solid background on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black/90', 'backdrop-blur-md', 'border-b', 'border-gray-900');
+                navbar.classList.remove('py-6');
+                navbar.classList.add('py-4');
+            } else {
+                navbar.classList.remove('bg-black/90', 'backdrop-blur-md', 'border-b', 'border-gray-900');
+                navbar.classList.remove('py-4');
+                navbar.classList.add('py-6');
+            }
+        });
+
+        // 4. Persistent wishlist and cart
+        const productCards = [...document.querySelectorAll('.product-card')];
+        const products = new Map(productCards.map(card => {
+            const name = card.querySelector('h3').textContent.trim();
+            return [name, {
+                name,
+                productId: card.dataset.productId || name.toLowerCase().replace(/\s+/g, '-'),
+                image: card.querySelector('.product-image').getAttribute('src'),
+                description: card.querySelector('.text-center > p')?.textContent.trim() || '',
+                miniPrice: 199,
+                miniOriginalPrice: 279,
+                price: 199,
+                originalPrice: 279,
+                variant: card.dataset.defaultVariant || 'large',
+                variants: card.dataset.productType === 'combo'
+                    ? [{ value: 'combo', label: '4 × 10 ml · 40 ml', price: 299, originalPrice: 499 }]
+                    : null
+            }];
+        }));
+        const legacyProductNames = new Map([
+            ['Polo', 'AZUREON'],
+            ['Aether', 'AZUREON'],
+            ['Shanaya', 'VESPER'],
+            ['Elysian', 'VESPER'],
+            ['Mix Fruit', 'IGNIS'],
+            ['Pyros', 'IGNIS'],
+            ['Azaro', 'MALACHITE'],
+            ['Sylva', 'MALACHITE'],
+            ['Velvet', 'SANGUINE'],
+            ['Scarlet', 'SANGUINE'],
+            ['Magnet', 'OBSIDIAN'],
+            ['Eclyps', 'OBSIDIAN'],
+            ['Oud', 'NOIR OUD'],
+            ['Rose', 'ROSÉ'],
+            ['Vanilla', 'LUNARA'],
+            ['Lunara', 'LUNARA']
+        ]);
+        const fragranceDetails = {
+            velvet: {
+                collection: 'RED COLLECTION',
+                tagline: 'The Crimson Obsession',
+                mood: 'Dark · Seductive · Intense',
+                description: 'A passionate, addictive fragrance that opens with juicy fruits before revealing a warm, sensual heart. Its deep woody finish leaves an unforgettable impression.',
+                notes: {
+                    top: ['Blood Orange', 'Saffron', 'Blackcurrant', 'Pink Pepper'],
+                    heart: ['Bulgarian Rose', 'Jasmine', 'Cinnamon', 'Damask Rose'],
+                    base: ['Amber', 'Vanilla', 'Oud', 'Musk', 'Sandalwood']
+                },
+                personality: 'Bold, seductive and powerful.',
+                bestFor: 'Evening parties, romantic dates and special occasions.'
+            },
+            'mix-fruit': {
+                collection: 'ORANGE COLLECTION',
+                tagline: 'The Golden Temptation',
+                mood: 'Warm · Energetic · Addictive',
+                description: 'A glowing blend of citrus and warm spices. It feels like golden sunlight slowly transforming into a warm, sophisticated evening.',
+                notes: {
+                    top: ['Mandarin', 'Bergamot', 'Sweet Orange', 'Ginger'],
+                    heart: ['Neroli', 'Cardamom', 'Cinnamon', 'Orange Blossom'],
+                    base: ['Tonka Bean', 'Vanilla', 'Amber', 'Cedarwood', 'Benzoin']
+                },
+                personality: 'Confident, warm and charismatic.',
+                bestFor: 'Day outings, winter evenings and casual luxury.'
+            },
+            shanaya: {
+                collection: 'PURPLE COLLECTION',
+                tagline: 'The Midnight Enigma',
+                mood: 'Mysterious · Elegant · Hypnotic',
+                description: 'A mysterious floral-oriental fragrance with soft sweetness, delicate florals and a dark sensual finish. Created for those who love being remembered.',
+                notes: {
+                    top: ['Plum', 'Blackcurrant', 'Bergamot', 'Pink Pepper'],
+                    heart: ['Iris', 'Violet', 'Lavender', 'Jasmine'],
+                    base: ['Vanilla', 'Patchouli', 'Dark Amber', 'White Musk', 'Cashmere Wood']
+                },
+                personality: 'Sophisticated, mysterious and artistic.',
+                bestFor: 'Dinner dates, night events and formal occasions.'
+            },
+            magnet: {
+                collection: 'BLACK COLLECTION',
+                tagline: 'The Absolute Darkness',
+                mood: 'Dark · Powerful · Dominant',
+                description: 'A deep, smoky and luxurious fragrance. Rich spices blend with mysterious woods and smoky accords to create a bold signature scent.',
+                notes: {
+                    top: ['Black Pepper', 'Bergamot', 'Incense', 'Cardamom'],
+                    heart: ['Leather', 'Oud', 'Tobacco', 'Cypress'],
+                    base: ['Vetiver', 'Patchouli', 'Amber', 'Musk', 'Sandalwood']
+                },
+                personality: 'Mysterious, masculine-leaning and commanding.',
+                bestFor: 'Nightlife, winter and formal evenings.'
+            },
+            polo: {
+                collection: 'BLUE COLLECTION',
+                tagline: 'The Eternal Abyss',
+                mood: 'Fresh · Aquatic · Refined',
+                description: 'Inspired by the endless ocean, this fragrance combines refreshing citrus, aquatic accords and smooth woods for a clean and sophisticated experience.',
+                notes: {
+                    top: ['Bergamot', 'Lemon', 'Sea Salt', 'Mint'],
+                    heart: ['Marine Accord', 'Lavender', 'Rosemary', 'Geranium'],
+                    base: ['White Musk', 'Driftwood', 'Ambergris Accord', 'Cedarwood', 'Vetiver']
+                },
+                personality: 'Fresh, calm and confident.',
+                bestFor: 'Everyday wear, summer and office use.'
+            },
+            azaro: {
+                collection: 'GREEN COLLECTION',
+                tagline: 'The Forbidden Eden',
+                mood: 'Earthy · Fresh · Enchanting',
+                description: 'A captivating green fragrance inspired by an enchanted garden. Fresh leaves and aromatic herbs meet rich woods for an unusual and sophisticated scent.',
+                notes: {
+                    top: ['Green Apple', 'Basil', 'Bergamot', 'Fig Leaf'],
+                    heart: ['Violet Leaf', 'Jasmine', 'Galbanum', 'Green Tea'],
+                    base: ['Vetiver', 'Oakmoss', 'Cedarwood', 'Musk', 'Patchouli']
+                },
+                personality: 'Natural, refreshing and intriguing.',
+                bestFor: 'Daytime, spring and outdoor occasions.'
+            },
+            vanilla: {
+                collection: 'WHITE COLLECTION',
+                tagline: 'The Silent Moon',
+                mood: 'Soft · Clean · Celestial',
+                description: 'A delicate and elegant fragrance that captures the feeling of moonlight. Gentle white florals, creamy vanilla and soft musk create a beautiful, comforting scent.',
+                notes: {
+                    top: ['Pear', 'Bergamot', 'White Peach', 'Aldehydes'],
+                    heart: ['White Rose', 'Orange Blossom', 'Jasmine', 'Lily of the Valley'],
+                    base: ['White Musk', 'Vanilla', 'Cashmere Wood', 'Sandalwood', 'Benzoin']
+                },
+                personality: 'Pure, graceful and timeless.',
+                bestFor: 'Everyday luxury, dates and elegant occasions.'
+            },
+            oud: {
+                collection: 'OUD COLLECTION',
+                tagline: 'The Royal Darkness',
+                mood: 'Smoky · Rich · Opulent',
+                description: 'An intense oriental fragrance built around deep oud wood, warm spices and luxurious amber. A bold scent that captures timeless royalty and mystery.',
+                notes: {
+                    top: ['Saffron', 'Cardamom', 'Black Pepper', 'Bergamot'],
+                    heart: ['Agarwood (Oud)', 'Rose', 'Incense', 'Cedarwood'],
+                    base: ['Cambodian Oud Accord', 'Amber', 'Leather', 'Patchouli', 'Sandalwood', 'Musk']
+                },
+                personality: 'Royal, powerful, mysterious.',
+                bestFor: 'Weddings, winter evenings, formal occasions and special events.'
+            },
+            rose: {
+                collection: 'ROSE COLLECTION',
+                tagline: 'The Eternal Romance',
+                mood: 'Romantic · Delicate · Alluring',
+                description: 'A beautiful floral fragrance inspired by blooming roses. Soft fruity notes blend with velvety petals and creamy musk to create a graceful, addictive scent.',
+                notes: {
+                    top: ['Lychee', 'Raspberry', 'Pink Pepper', 'Bergamot'],
+                    heart: ['Bulgarian Rose', 'Turkish Rose', 'Peony', 'Jasmine'],
+                    base: ['Vanilla', 'White Musk', 'Cashmere Wood', 'Amber', 'Sandalwood']
+                },
+                personality: 'Romantic, elegant, graceful.',
+                bestFor: 'Dates, celebrations, daytime luxury and special occasions.'
+            }
+        };
+
+        function getProductVariants(product) {
+            return product.variants || [
+                { value: 'large', label: '25 ml', price: product.price, originalPrice: product.originalPrice }
+            ];
+        }
+
+        function getVariantDetails(product, variant) {
+            const variants = getProductVariants(product);
+            return variants.find(option => option.value === variant) || variants[0];
+        }
+
+        function formatVariantLabel(variant, product) {
+            return getVariantDetails(product, variant).label;
+        }
+
+        const productDetailsOverlay = document.getElementById('product-details-overlay');
+        const productDetailsImage = document.getElementById('product-details-image');
+        const productDetailsCollection = document.getElementById('product-details-collection');
+        const productDetailsTitle = document.getElementById('product-details-title');
+        const productDetailsTagline = document.getElementById('product-details-tagline');
+        const productDetailsMoods = document.getElementById('product-details-moods');
+        const productDetailsDescription = document.getElementById('product-details-description');
+        const productDetailsNotes = document.getElementById('product-details-notes');
+        const productDetailsPersonality = document.getElementById('product-details-personality');
+        const productDetailsBestFor = document.getElementById('product-details-best-for');
+        const productDetailsPrice = document.getElementById('product-details-price');
+        const productDetailsAddCartButton = document.getElementById('product-details-add-cart');
+        let activeProductDetailsTrigger = null;
+        let activeProductDetailsCard = null;
+
+        function renderProductDetails(card, product) {
+            const details = fragranceDetails[product.productId];
+            productDetailsImage.src = product.image;
+            productDetailsImage.alt = `${product.name} perfume bottle`;
+            productDetailsCollection.textContent = details?.collection || 'GLOOMS FRAGRANCE';
+            productDetailsTagline.textContent = details?.tagline || '';
+            productDetailsMoods.textContent = details?.mood || '';
+            productDetailsCollection.classList.toggle('hidden', !details);
+            productDetailsTagline.classList.toggle('hidden', !details);
+            productDetailsMoods.classList.toggle('hidden', !details);
+            productDetailsTitle.textContent = product.name;
+            productDetailsDescription.textContent = details?.description || product.description;
+            productDetailsNotes.replaceChildren();
+            if (details) {
+                [
+                    ['Top notes', details.notes.top],
+                    ['Heart notes', details.notes.heart],
+                    ['Base notes', details.notes.base]
+                ].forEach(([label, notes]) => {
+                    const row = document.createElement('p');
+                    row.className = 'text-sm leading-relaxed text-gray-300';
+                    const heading = document.createElement('span');
+                    heading.className = 'text-xs uppercase tracking-widest text-[#d4af37]';
+                    heading.textContent = `${label}: `;
+                    row.append(heading, document.createTextNode(notes.join(', ')));
+                    productDetailsNotes.append(row);
+                });
+            }
+            productDetailsNotes.classList.toggle('hidden', !details);
+            productDetailsPersonality.textContent = details ? `Personality: ${details.personality}` : '';
+            productDetailsBestFor.textContent = details ? `Best for: ${details.bestFor}` : '';
+            productDetailsPersonality.classList.toggle('hidden', !details);
+            productDetailsBestFor.classList.toggle('hidden', !details);
+
+            const variant = getVariantDetails(product, product.variant);
+            productDetailsPrice.replaceChildren();
+            const price = document.createElement('span');
+            price.textContent = `${variant.label} · ₹${variant.price}`;
+            productDetailsPrice.append(price);
+            if (variant.originalPrice > variant.price) {
+                const originalPrice = document.createElement('s');
+                originalPrice.className = 'ml-2 text-gray-500';
+                originalPrice.textContent = `₹${variant.originalPrice}`;
+                productDetailsPrice.append(originalPrice);
+            }
+        }
+
+        function openProductDetails(card, trigger) {
+            const product = [...products.values()].find(item => item.productId === card.dataset.productId) ||
+                products.get(card.querySelector('h3').textContent.trim());
+            if (!product) {
+                console.error('Fragrance details could not be opened because the product is missing.');
+                return;
+            }
+            activeProductDetailsTrigger = trigger;
+            activeProductDetailsCard = card;
+            renderProductDetails(card, product);
+            productDetailsOverlay.classList.remove('hidden');
+            productDetailsOverlay.setAttribute('aria-hidden', 'false');
+            productDetailsOverlay.inert = false;
+            document.getElementById('close-product-details').focus();
+        }
+
+        function closeProductDetails() {
+            productDetailsOverlay.classList.add('hidden');
+            productDetailsOverlay.setAttribute('aria-hidden', 'true');
+            productDetailsOverlay.inert = true;
+            const trigger = activeProductDetailsTrigger;
+            activeProductDetailsTrigger = null;
+            activeProductDetailsCard = null;
+            trigger?.focus();
+        }
+
+        document.getElementById('close-product-details').addEventListener('click', closeProductDetails);
+        productDetailsOverlay.addEventListener('click', event => {
+            if (event.target === productDetailsOverlay) closeProductDetails();
+        });
+        productDetailsAddCartButton.addEventListener('click', () => {
+            if (!activeProductDetailsCard) return;
+            activeProductDetailsCard.querySelector('.cart-button').click();
+            closeProductDetails();
+        });
+
+        const variantMenu = document.createElement('div');
+        variantMenu.className = 'variant-menu';
+        variantMenu.id = 'product-size-options';
+        variantMenu.setAttribute('role', 'listbox');
+        variantMenu.setAttribute('aria-label', 'Bottle size');
+        variantMenu.hidden = true;
+        document.body.append(variantMenu);
+        let activeVariantPicker = null;
+
+        function closeVariantMenu(returnFocus = false) {
+            if (!activeVariantPicker) return;
+            const { button } = activeVariantPicker;
+            variantMenu.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+            activeVariantPicker = null;
+            if (returnFocus) button.focus();
+        }
+
+        function positionVariantMenu(button) {
+            const bounds = button.getBoundingClientRect();
+            const width = Math.min(bounds.width, window.innerWidth - 24);
+            variantMenu.style.width = `${width}px`;
+            variantMenu.style.left = `${Math.max(12, Math.min(bounds.left, window.innerWidth - width - 12))}px`;
+            const menuHeight = variantMenu.offsetHeight;
+            const below = window.innerHeight - bounds.bottom;
+            const top = below >= menuHeight + 8 || below >= bounds.top
+                ? bounds.bottom + 8
+                : Math.max(12, bounds.top - menuHeight - 8);
+            variantMenu.style.top = `${top}px`;
+        }
+
+        function openVariantMenu(selector, button) {
+            if (activeVariantPicker?.button === button) {
+                closeVariantMenu();
+                return;
+            }
+            closeVariantMenu();
+            activeVariantPicker = { selector, button };
+            variantMenu.replaceChildren(...[...selector.options].map(option => {
+                const choice = document.createElement('button');
+                choice.type = 'button';
+                choice.className = 'variant-menu-option';
+                choice.setAttribute('role', 'option');
+                choice.setAttribute('aria-selected', String(option.value === selector.value));
+                choice.dataset.variant = option.value;
+                choice.textContent = option.textContent;
+                choice.addEventListener('click', () => {
+                    selector.value = option.value;
+                    button.querySelector('.variant-picker-label').textContent = option.textContent;
+                    closeVariantMenu(true);
+                });
+                return choice;
+            }));
+            variantMenu.hidden = false;
+            button.setAttribute('aria-expanded', 'true');
+            positionVariantMenu(button);
+            variantMenu.querySelector('[aria-selected="true"]')?.focus();
+        }
+
+        variantMenu.addEventListener('keydown', event => {
+            const choices = [...variantMenu.querySelectorAll('.variant-menu-option')];
+            const currentIndex = choices.indexOf(document.activeElement);
+            let nextIndex;
+            if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % choices.length;
+            else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + choices.length) % choices.length;
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = choices.length - 1;
+            else if (event.key === 'Escape') {
+                event.preventDefault();
+                closeVariantMenu(true);
+                return;
+            } else if (event.key === 'Tab') {
+                closeVariantMenu();
+                return;
+            } else return;
+            event.preventDefault();
+            choices[nextIndex]?.focus();
+        });
+
+        document.addEventListener('click', event => {
+            if (activeVariantPicker &&
+                !variantMenu.contains(event.target) &&
+                !activeVariantPicker.button.contains(event.target)) closeVariantMenu();
+        });
+        window.addEventListener('scroll', () => closeVariantMenu(), true);
+        window.addEventListener('resize', () => closeVariantMenu());
+
+        function updateProductCard(card, product) {
+            const variants = getProductVariants(product);
+            const prices = card.querySelector('.flex.justify-center.gap-4.text-sm.mb-6');
+            if (prices) {
+                prices.replaceChildren();
+                variants.forEach(option => {
+                    const display = document.createElement('span');
+                    display.className = 'flex flex-col items-center gap-1';
+                    const current = document.createElement('span');
+                    current.className = 'text-white';
+                    current.textContent = `₹${option.price}`;
+                    display.append(current);
+                    if (option.originalPrice > option.price) {
+                        const original = document.createElement('s');
+                        original.className = 'text-xs text-gray-500/80';
+                        original.textContent = `₹${option.originalPrice}`;
+                        display.append(original);
+                    }
+                    const label = document.createElement('span');
+                    label.className = 'text-[10px] text-gray-500';
+                    label.textContent = option.label;
+                    display.append(label);
+                    prices.append(display);
+                });
+            }
+
+            if (variants.length === 1) {
+                card.querySelector('.variant-picker')?.remove();
+                return;
+            }
+
+            let selector = card.querySelector('.product-variant');
+            const selectedVariant = selector?.value || product.variant || 'large';
+            if (!selector) {
+                selector = document.createElement('select');
+                selector.className = 'product-variant';
+                selector.tabIndex = -1;
+                selector.setAttribute('aria-hidden', 'true');
+                const picker = document.createElement('div');
+                picker.className = 'variant-picker';
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'variant-picker-button';
+                button.setAttribute('aria-haspopup', 'listbox');
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-controls', variantMenu.id);
+                button.innerHTML = '<span class="variant-picker-label"></span><svg class="variant-picker-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+                button.addEventListener('click', () => openVariantMenu(selector, button));
+                button.addEventListener('keydown', event => {
+                    if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return;
+                    event.preventDefault();
+                    openVariantMenu(selector, button);
+                });
+                picker.append(selector, button);
+                card.querySelector('.cart-button').before(picker);
+            }
+            selector.setAttribute('aria-label', `Choose ${product.name} size`);
+            selector.replaceChildren(...getProductVariants(product).map(option =>
+                new Option(`${option.label} · ₹${option.price}`, option.value)
+            ));
+            selector.value = selectedVariant;
+            const pickerButton = card.querySelector('.variant-picker-button');
+            pickerButton.setAttribute('aria-label', `Choose ${product.name} size`);
+            pickerButton.querySelector('.variant-picker-label').textContent = selector.selectedOptions[0].textContent;
+        }
+
+        productCards.forEach(card => {
+            const product = products.get(card.querySelector('h3').textContent.trim());
+            updateProductCard(card, product);
+        });
+
+        const wishlist = new Set(JSON.parse(localStorage.getItem('glooms-wishlist') || '[]')
+            .map(name => legacyProductNames.get(name) || name));
+        const cart = new Map(JSON.parse(localStorage.getItem('glooms-cart') || '[]').map(([name, item]) => {
+            const canonicalName = legacyProductNames.get(name) || name;
+            const product = products.get(canonicalName) ||
+                [...products.values()].find(candidate => candidate.productId === item.productId);
+            return [product?.name || canonicalName, item];
+        }));
+        for (const [name, item] of cart) {
+            const currentProduct = products.get(name);
+            if (currentProduct) {
+                const requestedVariant = item.variant || currentProduct.variant || 'large';
+                const variant = getVariantDetails(currentProduct, requestedVariant).value;
+                cart.set(name, {
+                    ...item,
+                    ...currentProduct,
+                    quantity: item.quantity,
+                    variant,
+                    price: getVariantDetails(currentProduct, variant).price
+                });
+            }
+        }
+        const wishlistCount = document.getElementById('wishlist-count');
+        const cartCount = document.getElementById('cart-count');
+        const panel = document.getElementById('shop-panel');
+        const panelBackdrop = document.getElementById('shop-panel-backdrop');
+        const panelTitle = document.getElementById('shop-panel-title');
+        const panelItems = document.getElementById('shop-panel-items');
+        const panelTotal = document.getElementById('shop-panel-total');
+        const orderCartWhatsappButton = document.getElementById('order-cart-whatsapp');
+        const cartDeliveryAddress = document.getElementById('cart-delivery-section');
+        const cartAddressForm = document.getElementById('cart-address-form');
+        const statusMessage = document.getElementById('shop-status');
+        let statusTimeout;
+        let customerCartSyncTimeout;
+        let restoringCustomerCart = false;
+        let activePanel = 'wishlist';
+
+        function saveShopState() {
+            localStorage.setItem('glooms-wishlist', JSON.stringify([...wishlist]));
+            localStorage.setItem('glooms-cart', JSON.stringify([...cart]));
+            if (!restoringCustomerCart) queueCustomerCartSync();
+        }
+
+        function updateShopCounts() {
+            wishlistCount.textContent = wishlist.size;
+            cartCount.textContent = [...cart.values()].reduce((count, item) => count + item.quantity, 0);
+        }
+
+        function announceShopStatus(message) {
+            statusMessage.textContent = message;
+            statusMessage.classList.remove('opacity-0');
+            clearTimeout(statusTimeout);
+            statusTimeout = setTimeout(() => statusMessage.classList.add('opacity-0'), 2200);
+        }
+
+        function appendPanelProduct(product, quantity, removable) {
+            const row = document.createElement('div');
+            row.className = 'shop-panel-item flex items-center gap-3 py-4';
+
+            const image = document.createElement('img');
+            image.src = product.image;
+            image.alt = `${product.name} perfume bottle`;
+            image.loading = 'lazy';
+            image.className = 'shrink-0 rounded-lg border border-white/10 bg-white/[0.03] p-1';
+            row.append(image);
+
+            const details = document.createElement('div');
+            details.className = 'min-w-0 flex-1';
+            const name = document.createElement('p');
+            name.className = 'font-cinzel text-sm tracking-widest';
+            name.textContent = product.name;
+            details.append(name);
+
+            if (product.description) {
+                const description = document.createElement('p');
+                description.className = 'mt-1 text-xs text-gray-500';
+                description.textContent = product.description;
+                details.append(description);
+            }
+
+            const price = document.createElement('p');
+            price.className = 'mt-1 text-sm text-gray-400';
+            price.textContent = `${formatVariantLabel(product.variant, product)} · ₹${product.price} each`;
+            details.append(price);
+            const lineTotal = document.createElement('p');
+            lineTotal.className = 'mt-1 text-sm font-medium text-white';
+            lineTotal.textContent = `${quantity} × ₹${product.price} = ₹${product.price * quantity}`;
+            details.append(lineTotal);
+            row.append(details);
+
+            if (removable === 'wishlist') {
+                const action = document.createElement('button');
+                action.type = 'button';
+                action.className = 'rounded-full border border-white/15 px-3 py-2 text-xs text-gray-300 transition hover:border-white hover:text-white';
+                action.dataset.removeProduct = product.name;
+                action.textContent = 'Remove';
+                action.setAttribute('aria-label', `Remove ${product.name} from wishlist`);
+                row.append(action);
+            } else {
+                const controls = document.createElement('div');
+                controls.className = 'flex shrink-0 flex-col items-center gap-2';
+                const quantityControls = document.createElement('div');
+                quantityControls.className = 'flex items-center gap-2';
+                const decrease = document.createElement('button');
+                decrease.type = 'button';
+                decrease.className = 'rounded-full border border-white/15 px-3 py-1 text-lg text-gray-300 transition hover:border-white hover:text-white';
+                decrease.dataset.removeProduct = product.name;
+                decrease.textContent = '−';
+                decrease.setAttribute('aria-label', `Remove one ${product.name} from cart`);
+                const count = document.createElement('span');
+                count.className = 'min-w-5 text-center text-sm text-gray-300';
+                count.textContent = String(quantity);
+                const increase = document.createElement('button');
+                increase.type = 'button';
+                increase.className = 'rounded-full border border-white/15 px-3 py-1 text-lg text-gray-300 transition hover:border-white hover:text-white';
+                increase.dataset.addProduct = product.name;
+                increase.textContent = '+';
+                increase.setAttribute('aria-label', `Add one ${product.name} to cart`);
+                quantityControls.append(decrease, count, increase);
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'text-[10px] text-gray-500 underline transition hover:text-rose-300';
+                remove.dataset.removeAllProduct = product.name;
+                remove.textContent = 'Remove';
+                remove.setAttribute('aria-label', `Remove ${product.name} from cart`);
+                controls.append(quantityControls, remove);
+                row.append(controls);
+            }
+            panelItems.append(row);
+        }
+
+        function updateCartWhatsappLink() {
+            const cartProducts = [...cart.values()];
+            const subtotal = cartProducts.reduce((total, item) => total + item.price * item.quantity, 0);
+            const orderLines = cartProducts.map(item =>
+                `• ${item.name} (${formatVariantLabel(item.variant, item)}) × ${item.quantity} — ₹${item.price * item.quantity}`
+            );
+            const address = {
+                fullName: document.getElementById('cart-delivery-name').value.trim(),
+                addressLine1: document.getElementById('cart-delivery-address').value.trim(),
+                landmark: document.getElementById('cart-delivery-landmark').value.trim(),
+                city: document.getElementById('cart-delivery-city').value.trim(),
+                state: document.getElementById('cart-delivery-state').value.trim(),
+                postalCode: document.getElementById('cart-delivery-postal').value.trim()
+            };
+            const message = [
+                'Hi GLOOMS, I would like to order:',
+                '',
+                ...orderLines,
+                '',
+                `Subtotal: ₹${subtotal}`,
+                '',
+                'Delivery details:',
+                `Name: ${address.fullName}`,
+                `Address: ${address.addressLine1}`,
+                `Landmark: ${address.landmark}`,
+                `City: ${address.city}`,
+                `State: ${address.state}`,
+                `PIN code: ${address.postalCode}`,
+                '',
+                'Please confirm availability, delivery, and payment details.'
+            ].join('\n');
+            orderCartWhatsappButton.href = `https://wa.me/918168084724?text=${encodeURIComponent(message)}`;
+        }
+
+        function renderShopPanel() {
+            panelItems.replaceChildren();
+            const checkoutButton = document.getElementById('start-checkout');
+            if (activePanel === 'wishlist') {
+                checkoutButton.classList.add('hidden');
+                orderCartWhatsappButton.hidden = true;
+                cartDeliveryAddress.classList.add('hidden');
+                panelTitle.textContent = `Wishlist · ${wishlist.size}`;
+                const savedProducts = [...wishlist].map(name => products.get(name)).filter(Boolean);
+                if (!savedProducts.length) {
+                    panelItems.textContent = 'Your wishlist is empty. Save a fragrance with the heart on its card.';
+                    panelItems.className = 'flex-1 overflow-y-auto text-sm leading-relaxed text-gray-400';
+                } else {
+                    panelItems.className = 'flex-1 overflow-y-auto';
+                    savedProducts.forEach(product => appendPanelProduct(product, 1, 'wishlist'));
+                }
+                panelTotal.textContent = 'Your saved fragrances stay here on this device.';
+                return;
+            }
+
+            panelTitle.textContent = `Your Cart · ${[...cart.values()].reduce((count, item) => count + item.quantity, 0)}`;
+            checkoutButton.classList.toggle('hidden', cart.size === 0);
+            orderCartWhatsappButton.hidden = cart.size === 0;
+            cartDeliveryAddress.classList.toggle('hidden', cart.size === 0);
+            panelItems.className = 'flex-1 overflow-y-auto';
+            const cartProducts = [...cart.values()];
+            if (!cartProducts.length) {
+                panelItems.textContent = 'Your cart is empty. Add a fragrance from the collection to get started.';
+                panelItems.className = 'flex-1 overflow-y-auto text-sm leading-relaxed text-gray-400';
+            } else {
+                cartProducts.forEach(item => appendPanelProduct(item, item.quantity, 'cart'));
+            }
+            const subtotal = cartProducts.reduce((total, item) => total + item.price * item.quantity, 0);
+            panelTotal.textContent = `Subtotal: ₹${subtotal} · Cart saved on this device.`;
+            updateCartWhatsappLink();
+        }
+
+        cartAddressForm.addEventListener('input', updateCartWhatsappLink);
+        cartAddressForm.addEventListener('submit', event => event.preventDefault());
+        orderCartWhatsappButton.addEventListener('click', event => {
+            if (!cart.size || !cartAddressForm.reportValidity()) event.preventDefault();
+        });
+
+        function openShopPanel(type) {
+            activePanel = type;
+            renderShopPanel();
+            panel.classList.add('open');
+            panel.setAttribute('aria-hidden', 'false');
+            panel.inert = false;
+            panelBackdrop.classList.remove('hidden');
+            document.getElementById('close-shop-panel').focus();
+        }
+
+        function closeShopPanel() {
+            panel.classList.remove('open');
+            panel.setAttribute('aria-hidden', 'true');
+            panel.inert = true;
+            panelBackdrop.classList.add('hidden');
+        }
+
+        productCards.forEach(card => {
+            const product = products.get(card.querySelector('h3').textContent.trim());
+            const detailsTrigger = card.querySelector('.product-visual');
+            detailsTrigger.setAttribute('role', 'button');
+            detailsTrigger.setAttribute('tabindex', '0');
+            detailsTrigger.setAttribute('aria-haspopup', 'dialog');
+            detailsTrigger.setAttribute('aria-controls', 'product-details-overlay');
+            detailsTrigger.setAttribute('aria-label', `View ${product.name} fragrance details`);
+            detailsTrigger.addEventListener('click', () => openProductDetails(card, detailsTrigger));
+            detailsTrigger.addEventListener('keydown', event => {
+                if (!['Enter', ' '].includes(event.key)) return;
+                event.preventDefault();
+                openProductDetails(card, detailsTrigger);
+            });
+
+            const wishlistButton = card.querySelector('.wishlist-toggle');
+            const saved = wishlist.has(product.name);
+            wishlistButton.setAttribute('aria-pressed', String(saved));
+            wishlistButton.setAttribute('aria-label', `${saved ? 'Remove' : 'Add'} ${product.name} ${saved ? 'from' : 'to'} wishlist`);
+            wishlistButton.querySelector('i').classList.toggle('ph-fill', saved);
+
+            wishlistButton.addEventListener('click', () => {
+                const isSaved = wishlist.has(product.name);
+                if (isSaved) wishlist.delete(product.name);
+                else wishlist.add(product.name);
+
+                wishlistButton.setAttribute('aria-pressed', String(!isSaved));
+                wishlistButton.setAttribute('aria-label', `${isSaved ? 'Add' : 'Remove'} ${product.name} ${isSaved ? 'to' : 'from'} wishlist`);
+                wishlistButton.querySelector('i').classList.toggle('ph-fill', !isSaved);
+                saveShopState();
+                updateShopCounts();
+                if (activePanel === 'wishlist' && panel.classList.contains('open')) renderShopPanel();
+                announceShopStatus(isSaved ? `${product.name} removed from wishlist` : `${product.name} added to wishlist`);
+            });
+
+            card.querySelector('.cart-button').addEventListener('click', () => {
+                const cartItem = cart.get(product.name) || { ...product, quantity: 0 };
+                if (cartItem.quantity >= 20) {
+                    announceShopStatus('You can add up to 20 of each fragrance and size.');
+                    return;
+                }
+                const selector = card.querySelector('.product-variant');
+                cartItem.variant = selector?.value || cartItem.variant || product.variant || 'large';
+                cartItem.price = getVariantDetails(product, cartItem.variant).price;
+                cartItem.quantity += 1;
+                cart.set(product.name, cartItem);
+                saveShopState();
+                updateShopCounts();
+                if (activePanel === 'cart' && panel.classList.contains('open')) renderShopPanel();
+                announceShopStatus(`${product.name} (${formatVariantLabel(cartItem.variant, product)}) added to cart`);
+            });
+        });
+
+        document.querySelectorAll('[data-open-panel]').forEach(button => {
+            button.addEventListener('click', () => openShopPanel(button.dataset.openPanel));
+        });
+        document.getElementById('close-shop-panel').addEventListener('click', closeShopPanel);
+        panelBackdrop.addEventListener('click', closeShopPanel);
+        panelItems.addEventListener('click', event => {
+            const action = event.target.closest('[data-remove-product], [data-add-product], [data-remove-all-product]');
+            if (!action) return;
+            const name = action.dataset.removeProduct || action.dataset.addProduct || action.dataset.removeAllProduct;
+            if (activePanel === 'wishlist') {
+                wishlist.delete(name);
+                const card = productCards.find(item => item.querySelector('h3').textContent.trim() === name);
+                if (card) {
+                    const button = card.querySelector('.wishlist-toggle');
+                    button.setAttribute('aria-pressed', 'false');
+                    button.setAttribute('aria-label', `Add ${name} to wishlist`);
+                    button.querySelector('i').classList.remove('ph-fill');
+                }
+            } else {
+                const item = cart.get(name);
+                if (action.dataset.addProduct) {
+                    if (item.quantity >= 20) {
+                        announceShopStatus('You can add up to 20 of each fragrance and size.');
+                        return;
+                    }
+                    item.quantity += 1;
+                } else if (action.dataset.removeAllProduct || item.quantity <= 1) {
+                    cart.delete(name);
+                } else {
+                    item.quantity -= 1;
+                }
+            }
+            saveShopState();
+            updateShopCounts();
+            renderShopPanel();
+        });
+
+        // 5. Search fragrances and the main page sections
+        const searchOverlay = document.getElementById('search-overlay');
+        const searchInput = document.getElementById('site-search-input');
+        const searchResults = document.getElementById('search-results');
+        const searchHelp = document.getElementById('search-help');
+        const clearSearch = document.getElementById('clear-search');
+        const openSearchButton = document.getElementById('open-search');
+        const searchEntries = [];
+
+        productCards.forEach(card => {
+            const name = card.querySelector('h3').textContent.trim();
+            card.id = `fragrance-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            searchEntries.push({
+                category: 'Fragrance',
+                title: name,
+                text: card.innerText,
+                target: card
+            });
+        });
+
+        document.querySelectorAll('#home, #collection, #about, #contact').forEach(section => {
+            const content = [...section.querySelectorAll('h1, h2, h3, h4, p, address')]
+                .filter(element => !element.closest('.product-card'))
+                .map(element => element.innerText.trim())
+                .filter(Boolean);
+            if (!content.length) return;
+
+            const heading = section.querySelector('h1, h2, h3, h4');
+            searchEntries.push({
+                category: 'Page',
+                title: heading ? heading.innerText.trim() : section.id,
+                text: content.join(' '),
+                target: section
+            });
+        });
+
+        searchEntries.push({
+            category: 'Brand',
+            title: 'GLOOMS',
+            text: document.querySelector('.header-tagline').innerText,
+            target: document.getElementById('home')
+        });
+
+        function closeSearch() {
+            searchOverlay.classList.add('hidden');
+            searchOverlay.setAttribute('aria-hidden', 'true');
+            openSearchButton.focus();
+        }
+
+        function makeSearchSnippet(text, query) {
+            const cleanText = text.replace(/\s+/g, ' ').trim();
+            const matchPosition = cleanText.toLowerCase().indexOf(query.toLowerCase());
+            if (matchPosition < 0 || cleanText.length <= 120) return cleanText.slice(0, 120);
+            const start = Math.max(0, matchPosition - 42);
+            const end = Math.min(cleanText.length, start + 120);
+            return `${start > 0 ? '…' : ''}${cleanText.slice(start, end)}${end < cleanText.length ? '…' : ''}`;
+        }
+
+        function renderSearchResults() {
+            const query = searchInput.value.trim();
+            const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+            searchResults.replaceChildren();
+            clearSearch.classList.toggle('hidden', !query);
+
+            if (!terms.length) {
+                searchHelp.textContent = 'Search fragrances, scent descriptions, our story, and contact information.';
+                return;
+            }
+
+            const matches = searchEntries.filter(entry => {
+                const searchableText = `${entry.title} ${entry.text}`.toLowerCase();
+                return terms.every(term => searchableText.includes(term));
+            }).slice(0, 12);
+
+            searchHelp.textContent = matches.length
+                ? `${matches.length} result${matches.length === 1 ? '' : 's'} found`
+                : 'No matches yet. Try another fragrance name or keyword.';
+
+            matches.forEach(entry => {
+                const result = document.createElement('button');
+                result.type = 'button';
+                result.className = 'search-result block';
+                result.setAttribute('role', 'listitem');
+
+                const category = document.createElement('span');
+                category.className = 'mb-1 block text-[10px] uppercase tracking-[0.25em] text-gray-500';
+                category.textContent = entry.category;
+                result.append(category);
+
+                const title = document.createElement('span');
+                title.className = 'block font-cinzel tracking-widest text-white';
+                title.textContent = entry.title;
+                result.append(title);
+
+                const snippet = document.createElement('span');
+                snippet.className = 'mt-1 block text-xs leading-relaxed text-gray-400';
+                snippet.textContent = makeSearchSnippet(entry.text, query);
+                result.append(snippet);
+
+                result.addEventListener('click', () => {
+                    closeSearch();
+                    entry.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    entry.target.classList.remove('search-highlight');
+                    requestAnimationFrame(() => entry.target.classList.add('search-highlight'));
+                    setTimeout(() => entry.target.classList.remove('search-highlight'), 1700);
+                });
+
+                searchResults.append(result);
+            });
+        }
+
+        function openSearch() {
+            closeShopPanel();
+            searchOverlay.classList.remove('hidden');
+            searchOverlay.setAttribute('aria-hidden', 'false');
+            renderSearchResults();
+            searchInput.focus();
+        }
+
+        openSearchButton.addEventListener('click', openSearch);
+        document.getElementById('close-search').addEventListener('click', closeSearch);
+        searchOverlay.addEventListener('click', event => {
+            if (event.target === searchOverlay) closeSearch();
+        });
+        searchInput.addEventListener('input', renderSearchResults);
+        clearSearch.addEventListener('click', () => {
+            searchInput.value = '';
+            renderSearchResults();
+            searchInput.focus();
+        });
+        searchInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') searchResults.querySelector('button')?.click();
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            if (!productDetailsOverlay.classList.contains('hidden')) closeProductDetails();
+            else if (!orderTrackingOverlay.classList.contains('hidden')) closeOrderTracking();
+            else if (!communityLoginOverlay.classList.contains('hidden')) closeCommunityLogin();
+            else if (!searchOverlay.classList.contains('hidden')) closeSearch();
+            else if (panel.classList.contains('open')) closeShopPanel();
+            else if (!checkoutOverlay.classList.contains('hidden')) closeCheckout();
+        });
+        updateShopCounts();
+
+        // 6. Supabase phone OTP, delivery details, and Razorpay/COD checkout
+        const checkoutOverlay = document.getElementById('checkout-overlay');
+        const checkoutForm = document.getElementById('checkout-form');
+        const checkoutError = document.getElementById('checkout-error');
+        const checkoutTotal = document.getElementById('checkout-total');
+        const phoneInput = document.getElementById('checkout-phone');
+        const otpInput = document.getElementById('checkout-otp');
+        const otpEntry = document.getElementById('otp-entry');
+        const phoneStatus = document.getElementById('phone-verification-status');
+        const shippingAddressStatus = document.getElementById('shipping-address-status');
+        const saveShippingAddressCheckbox = document.getElementById('save-shipping-address');
+        const paymentFields = document.getElementById('payment-fields');
+        const placeOrderButton = document.getElementById('place-order');
+        const orderTrackingOverlay = document.getElementById('order-tracking-overlay');
+        const orderTrackingPhoneForm = document.getElementById('order-tracking-phone-form');
+        const orderTrackingPhoneInput = document.getElementById('order-tracking-phone');
+        const orderTrackingOtpInput = document.getElementById('order-tracking-otp');
+        const orderTrackingOtpEntry = document.getElementById('order-tracking-otp-entry');
+        const orderTrackingStatus = document.getElementById('order-tracking-status');
+        const trackedOrdersContainer = document.getElementById('tracked-orders');
+        const communityLoginOverlay = document.getElementById('community-login-overlay');
+        const communityLoginForm = document.getElementById('community-login-form');
+        const communityLoginEmail = document.getElementById('community-login-email');
+        const communityLoginPassword = document.getElementById('community-login-password');
+        const communityLoginStatus = document.getElementById('community-login-status');
+        const communityLoginSubmit = document.getElementById('community-login-submit');
+        const communitySignUpButton = document.getElementById('community-sign-up');
+        const communityWhatsAppLoginForm = document.getElementById('community-whatsapp-login-form');
+        const communityWhatsAppPhoneInput = document.getElementById('community-whatsapp-phone');
+        const communityWhatsAppOtpInput = document.getElementById('community-whatsapp-otp');
+        const communityWhatsAppOtpEntry = document.getElementById('community-whatsapp-otp-entry');
+        const communityWhatsAppSendButton = document.getElementById('community-whatsapp-send-code');
+        const communityWhatsAppVerifyButton = document.getElementById('community-whatsapp-verify');
+        const communityWhatsAppStatus = document.getElementById('community-whatsapp-status');
+        const communityPasswordRecovery = document.getElementById('community-password-recovery');
+        const communityPasswordRecoveryStatus = document.getElementById('community-password-recovery-status');
+        const communityLoginButtonLabel = document.getElementById('community-login-button-label');
+        const communityAccount = document.getElementById('community-account');
+        const communityAccountEmail = document.getElementById('community-account-email');
+        const communityAccountStatus = document.getElementById('community-account-status');
+        const communitySignOutButton = document.getElementById('community-sign-out');
+        const communityProfileForm = document.getElementById('community-profile-form');
+        const communityProfileStatus = document.getElementById('community-profile-status');
+        const communityOrderHistory = document.getElementById('community-order-history');
+        let checkoutConfig;
+        let supabaseClient;
+        let razorpayScriptPromise;
+        let verifiedPhone;
+        let communityAuthInitialization;
+        let communityAuthSubscription;
+        let isPasswordRecoveryMode = false;
+        let communityWhatsAppOtpPhone = null;
+        let orderTrackingPhone;
+        let orderTrackingRefresh;
+        let isRefreshingTrackedOrders = false;
+
+        function setCommunityStatus(message, tone = 'text-gray-400') {
+            communityLoginStatus.textContent = message;
+            communityLoginStatus.className = `text-sm ${tone}`;
+            communityAccountStatus.textContent = message;
+            communityAccountStatus.className = `text-sm ${tone}`;
+        }
+
+        function updateCommunityAccount(user) {
+            const isSignedIn = Boolean(user);
+            const recoveringPassword = isSignedIn && isPasswordRecoveryMode;
+            if (!isSignedIn) {
+                communityWhatsAppOtpPhone = null;
+                communityWhatsAppOtpInput.value = '';
+                communityWhatsAppOtpEntry.classList.add('hidden');
+                communityWhatsAppSendButton.classList.remove('hidden');
+                communityWhatsAppStatus.textContent = '';
+            }
+            communityLoginForm.classList.toggle('hidden', isSignedIn);
+            communityWhatsAppLoginForm.classList.toggle('hidden', isSignedIn);
+            communityPasswordRecovery.classList.toggle('hidden', !recoveringPassword);
+            communityAccount.classList.toggle('hidden', !isSignedIn || recoveringPassword);
+            communityLoginButtonLabel.textContent = isSignedIn ? 'My account' : 'Log in / Sign up';
+            const openButton = document.getElementById('open-community-login');
+            openButton.setAttribute('aria-label', isSignedIn ? `My account: ${user.email || 'signed in'}` : 'Log in or sign up');
+            if (isSignedIn) {
+                communityAccountEmail.textContent = `Signed in as ${user.email || 'your account'}`;
+                loadCommunityProfile().catch(error => {
+                    communityProfileStatus.textContent = error.message || 'Profile details could not be loaded.';
+                    communityProfileStatus.className = 'text-sm text-rose-300';
+                });
+            }
+        }
+
+        async function openCommunityLogin() {
+            communityLoginOverlay.classList.remove('hidden');
+            communityLoginOverlay.setAttribute('aria-hidden', 'false');
+            communityLoginOverlay.inert = false;
+            setCommunityStatus('Checking your account…');
+            try {
+                await initializeCommunityAuth();
+                if (communityAccount.classList.contains('hidden')) communityLoginEmail.focus();
+                else communitySignOutButton.focus();
+            } catch (error) {
+                setCommunityStatus(error.message || 'Sign-in is unavailable. Please try again.', 'text-rose-300');
+                communityLoginEmail.focus();
+            }
+        }
+
+        function closeCommunityLogin() {
+            communityLoginOverlay.classList.add('hidden');
+            communityLoginOverlay.setAttribute('aria-hidden', 'true');
+            communityLoginOverlay.inert = true;
+            document.getElementById('open-community-login').focus();
+        }
+
+        function showCheckoutError(message) {
+            checkoutError.textContent = message;
+            checkoutError.classList.remove('hidden');
+        }
+
+        function clearCheckoutError() {
+            checkoutError.textContent = '';
+            checkoutError.classList.add('hidden');
+        }
+
+        async function readApiResponse(response) {
+            const responseText = await response.text();
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.toLowerCase().includes('application/json')) {
+                if (/^\s*<!doctype html|^\s*<html/i.test(responseText)) {
+                    throw new Error('The GLOOMS API returned a webpage instead of data. Start the app with `npm start` and open the Node server URL (usually http://localhost:3000), or configure your host to forward /api requests to the Node server.');
+                }
+                throw new Error('The GLOOMS API returned an invalid response. Please try again.');
+            }
+
+            try {
+                return JSON.parse(responseText);
+            } catch {
+                throw new Error('The GLOOMS API returned invalid JSON. Please try again.');
+            }
+        }
+
+        async function apiFetch(url, options = {}) {
+            const { authenticated = false, ...requestOptions } = options;
+            const headers = new Headers(requestOptions.headers || {});
+            if (requestOptions.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+            if (authenticated) {
+                if (!supabaseClient) throw new Error('Sign in to continue.');
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                if (!data.session?.access_token) throw new Error('Sign in to continue.');
+                headers.set('Authorization', `Bearer ${data.session.access_token}`);
+            }
+            const response = await fetch(url, { ...requestOptions, headers });
+            const result = await readApiResponse(response);
+            if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+            return result;
+        }
+
+        async function loadCommunityProfile() {
+            const profile = await apiFetch('/api/profile', { authenticated: true });
+            document.getElementById('community-profile-name').value = profile.full_name || '';
+            const address = profile.addresses?.[0];
+            if (address) {
+                document.getElementById('community-profile-address').value = address.addressLine1 || '';
+                document.getElementById('community-profile-city').value = address.city || '';
+                document.getElementById('community-profile-state').value = address.state || '';
+                document.getElementById('community-profile-postal').value = address.postalCode || '';
+            }
+        }
+
+        async function loadCheckoutAddress() {
+            shippingAddressStatus.className = 'text-xs text-gray-500';
+            const addressFieldIds = ['shipping-name', 'shipping-address-1', 'shipping-address-2', 'shipping-city', 'shipping-state', 'shipping-postal'];
+            const hasEnteredAddress = addressFieldIds.some(id => document.getElementById(id).value.trim());
+            shippingAddressStatus.textContent = 'Checking for a saved delivery address…';
+            const profile = await apiFetch('/api/profile', { authenticated: true });
+            const address = profile.addresses?.[0];
+            if (hasEnteredAddress) {
+                shippingAddressStatus.textContent = 'Your entered delivery address will be used for this order.';
+                return;
+            }
+            document.getElementById('shipping-name').value = address?.fullName || profile.full_name || '';
+            document.getElementById('shipping-address-1').value = address?.addressLine1 || '';
+            document.getElementById('shipping-address-2').value = address?.addressLine2 || '';
+            document.getElementById('shipping-city').value = address?.city || '';
+            document.getElementById('shipping-state').value = address?.state || '';
+            document.getElementById('shipping-postal').value = address?.postalCode || '';
+            shippingAddressStatus.textContent = address ? 'Your saved delivery address has been filled in.' : '';
+        }
+
+        async function saveCheckoutAddress(address) {
+            const profile = await apiFetch('/api/profile', { authenticated: true });
+            const addresses = Array.isArray(profile.addresses) ? profile.addresses : [];
+            const sameAddress = saved => saved && typeof saved === 'object' &&
+                ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode']
+                    .every(field => String(saved[field] || '').trim().toLowerCase() === String(address[field] || '').trim().toLowerCase());
+            const updatedAddresses = [
+                address,
+                ...addresses.filter(saved => !sameAddress(saved))
+            ].slice(0, 10);
+            await apiFetch('/api/profile', {
+                method: 'PATCH',
+                authenticated: true,
+                body: JSON.stringify({ full_name: address.fullName, addresses: updatedAddresses })
+            });
+            shippingAddressStatus.textContent = 'Your address has been saved to your account.';
+        }
+
+        communityProfileForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const status = communityProfileStatus;
+            const submit = communityProfileForm.querySelector('button[type="submit"]');
+            const fullName = document.getElementById('community-profile-name').value.trim();
+            const addressLine1 = document.getElementById('community-profile-address').value.trim();
+            const city = document.getElementById('community-profile-city').value.trim();
+            const state = document.getElementById('community-profile-state').value.trim();
+            const postalCode = document.getElementById('community-profile-postal').value.trim();
+            const hasAddress = [addressLine1, city, state, postalCode].some(Boolean);
+            if (hasAddress && [addressLine1, city, state, postalCode].some(value => !value)) {
+                status.textContent = 'Complete all address fields or leave them blank.';
+                status.className = 'text-sm text-rose-300';
+                return;
+            }
+            submit.disabled = true;
+            status.textContent = 'Saving profile…';
+            try {
+                const payload = { full_name: fullName };
+                if (hasAddress) {
+                    payload.addresses = [{
+                        fullName,
+                        addressLine1,
+                        addressLine2: '',
+                        city,
+                        state,
+                        postalCode
+                    }];
+                }
+                await apiFetch('/api/profile', {
+                    method: 'PATCH',
+                    authenticated: true,
+                    body: JSON.stringify(payload)
+                });
+                status.textContent = 'Your profile has been saved.';
+                status.className = 'text-sm text-emerald-300';
+            } catch (error) {
+                status.textContent = error.message || 'Profile could not be saved.';
+                status.className = 'text-sm text-rose-300';
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        document.getElementById('community-load-orders').addEventListener('click', async () => {
+            communityOrderHistory.classList.remove('hidden');
+            communityOrderHistory.textContent = 'Loading your orders…';
+            try {
+                const { orders } = await apiFetch('/api/orders', { authenticated: true });
+                communityOrderHistory.replaceChildren();
+                if (!orders.length) {
+                    communityOrderHistory.textContent = 'No orders yet.';
+                    return;
+                }
+                orders.forEach(order => {
+                    const row = document.createElement('div');
+                    row.className = 'border-b border-white/10 pb-3';
+                    const reference = document.createElement('p');
+                    reference.textContent = `Order ${order.id.slice(0, 8)} · ₹${order.amount}`;
+                    const status = document.createElement('p');
+                    status.className = 'mt-1 text-xs uppercase tracking-widest text-gray-500';
+                    status.textContent = `${order.order_status} · ${order.payment_status}`;
+                    row.append(reference, status);
+                    communityOrderHistory.append(row);
+                });
+            } catch (error) {
+                communityOrderHistory.textContent = error.message || 'Order history could not be loaded.';
+            }
+        });
+
+        function setOrderTrackingStatus(message, tone = 'text-gray-400') {
+            orderTrackingStatus.textContent = message;
+            orderTrackingStatus.className = `mt-4 text-sm ${tone}`;
+        }
+
+        function renderTrackedOrder(order) {
+            const card = document.createElement('article');
+            card.className = 'space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4';
+
+            const heading = document.createElement('div');
+            heading.className = 'flex flex-wrap items-start justify-between gap-2';
+            const reference = document.createElement('h3');
+            reference.className = 'font-cinzel text-sm tracking-widest';
+            reference.textContent = `Order ${String(order.id).slice(0, 8)}`;
+            const currentStatus = document.createElement('span');
+            currentStatus.className = 'rounded-full border border-[#d4af37]/40 px-3 py-1 text-[10px] uppercase tracking-widest text-[#e7d8b1]';
+            currentStatus.textContent = order.order_status || 'pending';
+            heading.append(reference, currentStatus);
+            card.append(heading);
+
+            const createdAt = new Date(order.created_at);
+            const summary = document.createElement('p');
+            summary.className = 'text-xs text-gray-400';
+            summary.textContent = `₹${order.amount} · ${order.payment_status || 'payment pending'} · ${Number.isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleString()}`;
+            card.append(summary);
+
+            const itemSummary = document.createElement('p');
+            itemSummary.className = 'text-xs leading-relaxed text-gray-300';
+            itemSummary.textContent = (Array.isArray(order.items) ? order.items : [])
+                .map(item => `${item.name || 'Fragrance'} × ${item.quantity}`)
+                .join(' · ');
+            card.append(itemSummary);
+
+            const stages = [
+                ['pending', 'Received'],
+                ['confirmed', 'Confirmed'],
+                ['processing', 'Preparing'],
+                ['shipped', 'Shipped'],
+                ['delivered', 'Delivered']
+            ];
+            if (order.order_status === 'cancelled') {
+                const cancelled = document.createElement('p');
+                cancelled.className = 'text-xs uppercase tracking-widest text-rose-300';
+                cancelled.textContent = 'This order was cancelled.';
+                card.append(cancelled);
+            } else {
+                const stageIndex = stages.findIndex(([status]) => status === order.order_status);
+                const currentIndex = stageIndex < 0 ? 0 : stageIndex;
+                const progress = document.createElement('ol');
+                progress.className = 'grid grid-cols-5 gap-1';
+                stages.forEach(([status, label], index) => {
+                    const step = document.createElement('li');
+                    step.className = `border-t-2 pt-2 text-[9px] leading-tight ${index <= currentIndex ? 'border-[#d4af37] text-[#e7d8b1]' : 'border-white/15 text-gray-600'}`;
+                    step.textContent = label;
+                    if (index === currentIndex) step.setAttribute('aria-current', 'step');
+                    progress.append(step);
+                });
+                card.append(progress);
+            }
+            return card;
+        }
+
+        async function loadTrackedOrders(silent = false) {
+            if (isRefreshingTrackedOrders || !orderTrackingPhone) return;
+            isRefreshingTrackedOrders = true;
+            if (!silent) setOrderTrackingStatus('Loading your orders…');
+            try {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                if (data.session?.user?.phone !== orderTrackingPhone) {
+                    throw new Error('Your verified phone session expired. Verify your number again to track orders.');
+                }
+                const { orders } = await apiFetch('/api/orders', { authenticated: true });
+                trackedOrdersContainer.replaceChildren();
+                if (!orders.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'rounded-xl border border-white/10 p-4 text-sm leading-relaxed text-gray-400';
+                    empty.textContent = 'No secure-checkout orders were found for this phone. WhatsApp requests cannot be tracked until they are confirmed and recorded as an order.';
+                    trackedOrdersContainer.append(empty);
+                } else {
+                    orders.forEach(order => trackedOrdersContainer.append(renderTrackedOrder(order)));
+                }
+                setOrderTrackingStatus(`Updated ${new Date().toLocaleTimeString()}. Refreshing automatically every 20 seconds.`, 'text-emerald-300');
+            } catch (error) {
+                setOrderTrackingStatus(error.message || 'Your order status could not be loaded.', 'text-rose-300');
+            } finally {
+                isRefreshingTrackedOrders = false;
+            }
+        }
+
+        function closeOrderTracking() {
+            orderTrackingOverlay.classList.add('hidden');
+            orderTrackingOverlay.setAttribute('aria-hidden', 'true');
+            orderTrackingOverlay.inert = true;
+            clearInterval(orderTrackingRefresh);
+            orderTrackingRefresh = null;
+            document.querySelector('[data-open-panel="cart"]').focus();
+        }
+
+        document.getElementById('open-order-tracking').addEventListener('click', async () => {
+            closeShopPanel();
+            orderTrackingOverlay.classList.remove('hidden');
+            orderTrackingOverlay.setAttribute('aria-hidden', 'false');
+            orderTrackingOverlay.inert = false;
+            orderTrackingPhoneInput.focus();
+            try {
+                await loadCheckoutConfig();
+            } catch (error) {
+                setOrderTrackingStatus(error.message || 'Order tracking is unavailable.', 'text-rose-300');
+            }
+        });
+        document.getElementById('close-order-tracking').addEventListener('click', closeOrderTracking);
+        orderTrackingOverlay.addEventListener('click', event => {
+            if (event.target === orderTrackingOverlay) closeOrderTracking();
+        });
+        orderTrackingPhoneInput.addEventListener('input', () => {
+            orderTrackingPhone = null;
+            clearInterval(orderTrackingRefresh);
+            orderTrackingRefresh = null;
+            orderTrackingPhoneInput.readOnly = false;
+            document.getElementById('send-order-tracking-code').disabled = false;
+            orderTrackingOtpEntry.classList.add('hidden');
+            orderTrackingOtpEntry.classList.remove('grid');
+            orderTrackingOtpInput.value = '';
+            trackedOrdersContainer.replaceChildren();
+            setOrderTrackingStatus('Verify the phone number used for your order.');
+        });
+        document.getElementById('send-order-tracking-code').addEventListener('click', async event => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            try {
+                const phone = normalizePhoneNumber(orderTrackingPhoneInput.value);
+                await loadCheckoutConfig();
+                const { error } = await supabaseClient.auth.signInWithOtp({
+                    phone,
+                    options: { shouldCreateUser: false }
+                });
+                if (error) throw error;
+                orderTrackingPhoneInput.value = phone;
+                orderTrackingOtpEntry.classList.remove('hidden');
+                orderTrackingOtpEntry.classList.add('grid');
+                setOrderTrackingStatus(`Enter the 6-digit code sent to ${phone}.`);
+                orderTrackingOtpInput.focus();
+            } catch (error) {
+                setOrderTrackingStatus(error.message || 'A verification code could not be sent.', 'text-rose-300');
+            } finally {
+                button.disabled = false;
+            }
+        });
+        orderTrackingPhoneForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const verifyButton = document.getElementById('verify-order-tracking-phone');
+            verifyButton.disabled = true;
+            try {
+                const phone = normalizePhoneNumber(orderTrackingPhoneInput.value);
+                const token = orderTrackingOtpInput.value.trim();
+                if (!/^\d{6}$/.test(token)) throw new Error('Enter the 6-digit code sent to your phone.');
+                await loadCheckoutConfig();
+                const { data, error } = await supabaseClient.auth.verifyOtp({ phone, token, type: 'sms' });
+                if (error) throw error;
+                if (!data.session?.user?.phone_confirmed_at || data.session.user.phone !== phone) {
+                    throw new Error('Phone verification did not complete. Request another code and try again.');
+                }
+                orderTrackingPhone = phone;
+                orderTrackingPhoneInput.readOnly = true;
+                document.getElementById('send-order-tracking-code').disabled = true;
+                orderTrackingOtpEntry.classList.add('hidden');
+                orderTrackingOtpEntry.classList.remove('grid');
+                await loadTrackedOrders();
+                clearInterval(orderTrackingRefresh);
+                orderTrackingRefresh = setInterval(() => loadTrackedOrders(true), 20000);
+            } catch (error) {
+                setOrderTrackingStatus(error.message || 'Your orders could not be loaded.', 'text-rose-300');
+            } finally {
+                verifyButton.disabled = false;
+            }
+        });
+
+        document.getElementById('contact-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const status = document.getElementById('contact-status');
+            const submit = form.querySelector('button[type="submit"]');
+            const payload = Object.fromEntries(new FormData(form));
+            submit.disabled = true;
+            status.textContent = 'Sending your message…';
+            try {
+                const result = await apiFetch('/api/contact', { method: 'POST', body: JSON.stringify(payload) });
+                status.textContent = result.message;
+                status.className = 'text-sm text-emerald-300';
+                form.reset();
+            } catch (error) {
+                status.textContent = error.message || 'Your message could not be sent. Please try again.';
+                status.className = 'text-sm text-rose-300';
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        document.getElementById('newsletter-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const status = document.getElementById('newsletter-status');
+            const submit = form.querySelector('button[type="submit"]');
+            submit.disabled = true;
+            status.textContent = 'Subscribing…';
+            try {
+                const result = await apiFetch('/api/newsletter', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: new FormData(form).get('email') })
+                });
+                if (result.unsubscribeToken) {
+                    localStorage.setItem('glooms-newsletter-unsubscribe-token', result.unsubscribeToken);
+                    newsletterUnsubscribeButton.classList.remove('hidden');
+                }
+                status.textContent = result.message;
+                status.className = 'text-sm text-emerald-300';
+                form.reset();
+            } catch (error) {
+                status.textContent = error.message || 'Subscription failed. Please try again.';
+                status.className = 'text-sm text-rose-300';
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        const newsletterUnsubscribeButton = document.getElementById('newsletter-unsubscribe');
+        const unsubscribeTokenFromLink = new URLSearchParams(window.location.search).get('token');
+        if (unsubscribeTokenFromLink) {
+            localStorage.setItem('glooms-newsletter-unsubscribe-token', unsubscribeTokenFromLink);
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('token');
+            window.history.replaceState({}, '', cleanUrl);
+            document.getElementById('newsletter-status').textContent = 'Confirm your unsubscribe request with the button below.';
+            document.getElementById('newsletter-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (localStorage.getItem('glooms-newsletter-unsubscribe-token')) newsletterUnsubscribeButton.classList.remove('hidden');
+        newsletterUnsubscribeButton.addEventListener('click', async () => {
+            const status = document.getElementById('newsletter-status');
+            newsletterUnsubscribeButton.disabled = true;
+            status.textContent = 'Unsubscribing…';
+            try {
+                const token = localStorage.getItem('glooms-newsletter-unsubscribe-token');
+                if (!token) throw new Error('No saved unsubscribe link was found on this device.');
+                const result = await apiFetch('/api/newsletter/unsubscribe', {
+                    method: 'POST',
+                    body: JSON.stringify({ token })
+                });
+                localStorage.removeItem('glooms-newsletter-unsubscribe-token');
+                newsletterUnsubscribeButton.classList.add('hidden');
+                status.textContent = result.message;
+                status.className = 'text-sm text-emerald-300';
+            } catch (error) {
+                status.textContent = error.message || 'Unsubscribe failed.';
+                status.className = 'text-sm text-rose-300';
+            } finally {
+                newsletterUnsubscribeButton.disabled = false;
+            }
+        });
+
+        async function syncProductCatalog() {
+            const { products: catalogProducts } = await apiFetch('/api/products');
+            const cardsById = new Map(productCards.map(card => {
+                const product = products.get(card.querySelector('h3').textContent.trim());
+                return [product.productId, card];
+            }));
+
+            catalogProducts.forEach(catalogProduct => {
+                const card = cardsById.get(catalogProduct.id);
+                const product = [...products.values()].find(item => item.productId === catalogProduct.id);
+                if (!card || !product) return;
+                product.name = legacyProductNames.get(catalogProduct.name) || catalogProduct.name;
+                product.description = catalogProduct.description;
+                product.miniPrice = catalogProduct.mini_price;
+                product.miniOriginalPrice = catalogProduct.mini_original_price;
+                product.price = catalogProduct.price;
+                product.originalPrice = catalogProduct.original_price;
+                product.image = catalogProduct.images?.[0] || product.image;
+                product.category = catalogProduct.category;
+
+                card.querySelector('h3').textContent = product.name;
+                card.querySelector('.product-image').src = product.image;
+                card.querySelector('.product-image').alt = `${product.name} perfume bottle`;
+                const scentDescription = card.querySelector('.text-xs.text-gray-400.mb-4');
+                if (scentDescription && catalogProduct.description) scentDescription.textContent = catalogProduct.description;
+
+                updateProductCard(card, product);
+                const searchEntry = searchEntries.find(entry => entry.target === card);
+                if (searchEntry) {
+                    searchEntry.title = product.name;
+                    searchEntry.text = card.innerText;
+                }
+                for (const item of cart.values()) {
+                    if (item.productId !== catalogProduct.id) continue;
+                    item.name = product.name;
+                    item.image = product.image;
+                    item.miniPrice = product.miniPrice;
+                    item.price = getVariantDetails(product, item.variant).price;
+                }
+            });
+            saveShopState();
+            updateShopCounts();
+            if (panel.classList.contains('open') && activePanel === 'cart') renderShopPanel();
+        }
+
+        syncProductCatalog().catch(error => {
+            console.error('Product catalog could not be loaded:', error);
+            announceShopStatus(error.message || 'The product catalog could not be loaded.');
+        });
+
+        async function restoreCustomerCart() {
+            const { items } = await apiFetch('/api/cart', { authenticated: true });
+            restoringCustomerCart = true;
+            try {
+                items.forEach(item => {
+                    const product = [...products.values()].find(candidate => candidate.productId === item.product_id);
+                    if (!product) return;
+                    const requestedVariant = item.variant || product.variant || 'large';
+                    const variant = getVariantDetails(product, requestedVariant).value;
+                    const existing = cart.get(product.name);
+                    const quantity = Math.min(20, item.quantity + (existing?.variant === variant ? existing.quantity : 0));
+                    cart.set(product.name, {
+                        ...product,
+                        variant,
+                        price: getVariantDetails(product, variant).price,
+                        quantity
+                    });
+                });
+                saveShopState();
+            } finally {
+                restoringCustomerCart = false;
+            }
+            updateShopCounts();
+            if (panel.classList.contains('open') && activePanel === 'cart') renderShopPanel();
+            queueCustomerCartSync();
+        }
+
+        function queueCustomerCartSync() {
+            clearTimeout(customerCartSyncTimeout);
+            customerCartSyncTimeout = setTimeout(async () => {
+                if (!supabaseClient || restoringCustomerCart) return;
+                try {
+                    await apiFetch('/api/cart', {
+                        method: 'PUT',
+                        authenticated: true,
+                        body: JSON.stringify({
+                            items: [...cart.values()].map(item => ({
+                                product_id: item.productId,
+                                variant: item.variant || 'large',
+                                quantity: item.quantity
+                            }))
+                        })
+                    });
+                } catch (error) {
+                    if (!/sign in to continue/i.test(error.message)) {
+                        console.error('Customer cart could not be saved:', error);
+                        announceShopStatus(error.message || 'Your cart could not be synced.');
+                    }
+                }
+            }, 500);
+        }
+
+        async function loadCheckoutConfig() {
+            if (!checkoutConfig) {
+                const response = await fetch('/api/config');
+                const config = await readApiResponse(response);
+                if (!response.ok) throw new Error(config.error || 'Checkout configuration is unavailable.');
+                if (!window.supabase?.createClient) {
+                    throw new Error('Secure sign-in could not be loaded. Refresh the page and try again.');
+                }
+                checkoutConfig = config;
+                supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+            }
+            return checkoutConfig;
+        }
+
+        function initializeCommunityAuth() {
+            if (!communityAuthInitialization) {
+                communityAuthInitialization = (async () => {
+                    await loadCheckoutConfig();
+                    if (!communityAuthSubscription) {
+                        const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((event, session) => {
+                            if (event === 'PASSWORD_RECOVERY') isPasswordRecoveryMode = true;
+                            if (event === 'SIGNED_OUT') isPasswordRecoveryMode = false;
+                            updateCommunityAccount(session?.user || null);
+                            if (event === 'SIGNED_IN') setCommunityStatus(`You're signed in${session?.user?.email ? ` as ${session.user.email}` : ''}.`, 'text-emerald-300');
+                            if (event === 'SIGNED_OUT') setCommunityStatus('You have signed out.', 'text-gray-400');
+                            if (session?.user && ['SIGNED_IN', 'INITIAL_SESSION'].includes(event)) {
+                                restoreCustomerCart().catch(error => {
+                                    console.error('Customer cart could not be restored:', error);
+                                    announceShopStatus(error.message || 'Your saved cart could not be restored.');
+                                });
+                            }
+                        });
+                        communityAuthSubscription = subscription;
+                    }
+                    const { data, error } = await supabaseClient.auth.getSession();
+                    if (error) throw error;
+                    updateCommunityAccount(data.session?.user || null);
+                    if (data.session?.user) setCommunityStatus(`You're signed in${data.session.user.email ? ` as ${data.session.user.email}` : ''}.`, 'text-emerald-300');
+                })().catch(error => {
+                    communityAuthInitialization = null;
+                    throw error;
+                });
+            }
+            return communityAuthInitialization;
+        }
+
+        document.getElementById('open-community-login').addEventListener('click', openCommunityLogin);
+        document.getElementById('close-community-login').addEventListener('click', closeCommunityLogin);
+        communityLoginOverlay.addEventListener('click', event => {
+            if (event.target === communityLoginOverlay) closeCommunityLogin();
+        });
+
+        async function authenticateCommunityUser(action) {
+            if (!communityLoginForm.reportValidity()) return;
+            setCommunityStatus(action === 'signUp' ? 'Creating your account…' : 'Logging in…');
+            communityLoginSubmit.disabled = true;
+            communitySignUpButton.disabled = true;
+            try {
+                const email = communityLoginEmail.value.trim();
+                const password = communityLoginPassword.value;
+                await initializeCommunityAuth();
+                const result = action === 'signUp'
+                    ? await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: { emailRedirectTo: window.location.href }
+                    })
+                    : await supabaseClient.auth.signInWithPassword({ email, password });
+                const { data, error } = result;
+                if (error) throw error;
+                if (action === 'signUp' && !data.session) {
+                    setCommunityStatus(`Account created. Check ${email} to confirm your email, then log in.`, 'text-emerald-300');
+                } else {
+                    updateCommunityAccount(data.user);
+                    setCommunityStatus(action === 'signUp' ? 'Your account is ready.' : `You're signed in as ${email}.`, 'text-emerald-300');
+                }
+            } catch (error) {
+                setCommunityStatus(error.message || 'Authentication failed. Please try again.', 'text-rose-300');
+            } finally {
+                communityLoginSubmit.disabled = false;
+                communitySignUpButton.disabled = false;
+            }
+        }
+
+        communityLoginForm.addEventListener('submit', event => {
+            event.preventDefault();
+            authenticateCommunityUser('signIn');
+        });
+        communityLoginSubmit.addEventListener('click', () => authenticateCommunityUser('signIn'));
+        communitySignUpButton.addEventListener('click', () => authenticateCommunityUser('signUp'));
+
+        communityWhatsAppPhoneInput.addEventListener('input', () => {
+            if (!communityWhatsAppOtpPhone || communityWhatsAppPhoneInput.value.trim() === communityWhatsAppOtpPhone) return;
+            communityWhatsAppOtpPhone = null;
+            communityWhatsAppOtpInput.value = '';
+            communityWhatsAppOtpEntry.classList.add('hidden');
+            communityWhatsAppSendButton.classList.remove('hidden');
+            communityWhatsAppStatus.textContent = '';
+        });
+
+        communityWhatsAppLoginForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const isVerifying = Boolean(communityWhatsAppOtpPhone);
+            const submitButton = isVerifying ? communityWhatsAppVerifyButton : communityWhatsAppSendButton;
+            submitButton.disabled = true;
+            communityWhatsAppStatus.textContent = isVerifying ? 'Verifying your code…' : 'Sending a code to WhatsApp…';
+            communityWhatsAppStatus.className = 'text-sm text-gray-400';
+            try {
+                await initializeCommunityAuth();
+                if (!isVerifying) {
+                    const phone = normalizePhoneNumber(communityWhatsAppPhoneInput.value);
+                    const { error } = await supabaseClient.auth.signInWithOtp({
+                        phone,
+                        options: { channel: 'whatsapp', shouldCreateUser: true }
+                    });
+                    if (error) throw error;
+                    communityWhatsAppOtpPhone = phone;
+                    communityWhatsAppPhoneInput.value = communityWhatsAppOtpPhone;
+                    communityWhatsAppOtpEntry.classList.remove('hidden');
+                    communityWhatsAppSendButton.classList.add('hidden');
+                    communityWhatsAppStatus.textContent = `A 6-digit code was sent to WhatsApp at ${communityWhatsAppOtpPhone}.`;
+                    communityWhatsAppOtpInput.focus();
+                    return;
+                }
+
+                const token = communityWhatsAppOtpInput.value.trim();
+                if (!/^\d{6}$/.test(token)) throw new Error('Enter the 6-digit code sent to your WhatsApp.');
+                const { data, error } = await supabaseClient.auth.verifyOtp({
+                    phone: communityWhatsAppOtpPhone,
+                    token,
+                    type: 'sms'
+                });
+                if (error) throw error;
+                if (!data.session?.user?.phone_confirmed_at || data.session.user.phone !== communityWhatsAppOtpPhone) {
+                    throw new Error('Phone verification did not complete. Request another code and try again.');
+                }
+                updateCommunityAccount(data.user);
+                setCommunityStatus(`You're signed in with ${communityWhatsAppOtpPhone}.`, 'text-emerald-300');
+                communityWhatsAppStatus.textContent = 'You are now signed in.';
+                communityWhatsAppStatus.className = 'text-sm text-emerald-300';
+            } catch (error) {
+                communityWhatsAppStatus.textContent = error.message || 'WhatsApp login failed. Please try again.';
+                communityWhatsAppStatus.className = 'text-sm text-rose-300';
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        document.getElementById('community-forgot-password').addEventListener('click', async () => {
+            const email = communityLoginEmail.value.trim();
+            if (!communityLoginEmail.reportValidity()) return;
+            setCommunityStatus('Sending password reset instructions…');
+            try {
+                await initializeCommunityAuth();
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.href
+                });
+                if (error) throw error;
+                setCommunityStatus(`Password reset instructions were sent to ${email}.`, 'text-emerald-300');
+            } catch (error) {
+                setCommunityStatus(error.message || 'Password reset could not be requested.', 'text-rose-300');
+            }
+        });
+
+        communityPasswordRecovery.addEventListener('submit', async event => {
+            event.preventDefault();
+            const input = document.getElementById('community-new-password');
+            const submit = communityPasswordRecovery.querySelector('button[type="submit"]');
+            submit.disabled = true;
+            communityPasswordRecoveryStatus.textContent = 'Updating password…';
+            try {
+                await initializeCommunityAuth();
+                const { data, error } = await supabaseClient.auth.updateUser({ password: input.value });
+                if (error) throw error;
+                isPasswordRecoveryMode = false;
+                updateCommunityAccount(data.user);
+                setCommunityStatus('Your password has been updated.', 'text-emerald-300');
+                input.value = '';
+            } catch (error) {
+                communityPasswordRecoveryStatus.textContent = error.message || 'Password could not be updated.';
+                communityPasswordRecoveryStatus.className = 'text-sm text-rose-300';
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        document.getElementById('community-change-password-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const input = document.getElementById('community-change-password');
+            communityAccountStatus.textContent = 'Updating password…';
+            try {
+                await initializeCommunityAuth();
+                const { error } = await supabaseClient.auth.updateUser({ password: input.value });
+                if (error) throw error;
+                input.value = '';
+                setCommunityStatus('Your password has been updated.', 'text-emerald-300');
+            } catch (error) {
+                setCommunityStatus(error.message || 'Password could not be updated.', 'text-rose-300');
+            }
+        });
+
+        communitySignOutButton.addEventListener('click', async () => {
+            communitySignOutButton.disabled = true;
+            setCommunityStatus('Signing out…');
+            try {
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) throw error;
+                updateCommunityAccount(null);
+                setCommunityStatus('You have signed out.');
+            } catch (error) {
+                setCommunityStatus(error.message || 'We could not sign you out. Please try again.', 'text-rose-300');
+            } finally {
+                communitySignOutButton.disabled = false;
+            }
+        });
+
+        initializeCommunityAuth().catch(error => {
+            setCommunityStatus(error.message || 'Sign-in is unavailable. Please try again.', 'text-rose-300');
+        });
+
+        async function setPhoneVerified(phone) {
+            verifiedPhone = phone;
+            phoneInput.value = phone;
+            phoneInput.readOnly = true;
+            document.getElementById('send-phone-code').disabled = true;
+            otpEntry.classList.add('hidden');
+            otpEntry.classList.remove('grid');
+            phoneStatus.textContent = `Verified: ${phone}`;
+            phoneStatus.classList.remove('text-gray-400');
+            phoneStatus.classList.add('text-emerald-300');
+            try {
+                await loadCheckoutAddress();
+            } catch (error) {
+                shippingAddressStatus.textContent = error.message || 'Your saved address could not be loaded.';
+                shippingAddressStatus.className = 'text-xs text-rose-300';
+            }
+            paymentFields.disabled = false;
+            placeOrderButton.disabled = false;
+            placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
+        }
+
+        function normalizePhoneNumber(value) {
+            const trimmed = value.trim();
+            const normalized = trimmed.startsWith("+")
+                ? `+${trimmed.slice(1).replace(/\D/g, '')}`
+                : `+91${trimmed.replace(/\D/g, '')}`;
+            if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
+                throw new Error("Enter a valid mobile number with country code, e.g. +91 98765 43210.");
+            }
+            return normalized;
+        }
+
+        function getCheckoutItems() {
+            return [...cart.values()].map(item => ({
+                productId: item.productId || item.name.toLowerCase().replace(/\s+/g, '-'),
+                variant: item.variant || 'large',
+                quantity: item.quantity
+            }));
+        }
+
+        function getShippingAddress() {
+            const formData = new FormData(checkoutForm);
+            return {
+                fullName: formData.get('fullName').trim(),
+                addressLine1: formData.get('addressLine1').trim(),
+                addressLine2: formData.get('addressLine2').trim(),
+                city: formData.get('city').trim(),
+                state: formData.get('state').trim(),
+                postalCode: formData.get('postalCode').trim()
+            };
+        }
+
+        function getCheckoutTotal() {
+            return [...cart.values()].reduce((total, item) => total + item.price * item.quantity, 0);
+        }
+
+        async function getAccessToken() {
+            if (!supabaseClient) throw new Error('Verify your mobile number before placing the order.');
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) throw error;
+            if (!data.session?.access_token || data.session.user.phone !== verifiedPhone) {
+                verifiedPhone = null;
+                throw new Error('Your verified login expired. Verify your mobile number again.');
+            }
+            return data.session.access_token;
+        }
+
+        async function postOrder(endpoint, body) {
+            const accessToken = await getAccessToken();
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`
+                },
+                body: JSON.stringify(body)
+            });
+            const result = await readApiResponse(response);
+            if (!response.ok) throw new Error(result.error || 'We could not place your order.');
+            return result;
+        }
+
+        function loadRazorpayCheckout() {
+            if (window.Razorpay) return Promise.resolve();
+            if (!razorpayScriptPromise) {
+                razorpayScriptPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+                    script.onload = resolve;
+                    script.onerror = () => {
+                        razorpayScriptPromise = null;
+                        reject(new Error('Secure payment could not be loaded. Check your connection and try again.'));
+                    };
+                    document.head.append(script);
+                });
+            }
+            return razorpayScriptPromise;
+        }
+
+        function clearCartAfterOrder() {
+            cart.clear();
+            saveShopState();
+            updateShopCounts();
+        }
+
+        function closeCheckout() {
+            checkoutOverlay.classList.add('hidden');
+            checkoutOverlay.setAttribute('aria-hidden', 'true');
+            if (cartCount) document.querySelector('[data-open-panel="cart"]').focus();
+        }
+
+        async function openCheckout() {
+            if (!cart.size) throw new Error('Add a fragrance to your cart before checkout.');
+            clearCheckoutError();
+            checkoutTotal.textContent = `Order total · ₹${getCheckoutTotal()}`;
+            [
+                ['cart-delivery-name', 'shipping-name'],
+                ['cart-delivery-address', 'shipping-address-1'],
+                ['cart-delivery-landmark', 'shipping-address-2'],
+                ['cart-delivery-city', 'shipping-city'],
+                ['cart-delivery-state', 'shipping-state'],
+                ['cart-delivery-postal', 'shipping-postal']
+            ].forEach(([sourceId, targetId]) => {
+                const enteredAddress = document.getElementById(sourceId).value.trim();
+                if (enteredAddress) document.getElementById(targetId).value = enteredAddress;
+            });
+            checkoutOverlay.classList.remove('hidden');
+            checkoutOverlay.setAttribute('aria-hidden', 'false');
+            closeShopPanel();
+
+            try {
+                await loadCheckoutConfig();
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                if (data.session?.user?.phone_confirmed_at && data.session.user.phone) {
+                    await setPhoneVerified(data.session.user.phone);
+                } else {
+                    phoneInput.focus();
+                }
+            } catch (error) {
+                showCheckoutError(error.message);
+                phoneInput.focus();
+            }
+        }
+
+        document.getElementById('send-phone-code').addEventListener('click', async () => {
+            clearCheckoutError();
+            try {
+                const phone = normalizePhoneNumber(phoneInput.value);
+                await loadCheckoutConfig();
+                const { error } = await supabaseClient.auth.signInWithOtp({
+                    phone,
+                    options: { shouldCreateUser: true }
+                });
+                if (error) throw error;
+                phoneInput.value = phone;
+                otpEntry.classList.remove('hidden');
+                otpEntry.classList.add('grid');
+                phoneStatus.textContent = `Enter the 6-digit code sent to ${phone}.`;
+                phoneStatus.classList.add('text-gray-400');
+                otpInput.focus();
+            } catch (error) {
+                showCheckoutError(error.message);
+            }
+        });
+
+        document.getElementById('verify-phone-code').addEventListener('click', async () => {
+            clearCheckoutError();
+            try {
+                const phone = normalizePhoneNumber(phoneInput.value);
+                const token = otpInput.value.trim();
+                if (!/^\d{6}$/.test(token)) throw new Error('Enter the 6-digit code sent to your phone.');
+                await loadCheckoutConfig();
+                const { data, error } = await supabaseClient.auth.verifyOtp({ phone, token, type: 'sms' });
+                if (error) throw error;
+                if (!data.session?.user?.phone_confirmed_at) {
+                    throw new Error('Mobile verification did not complete. Please request another code.');
+                }
+                await setPhoneVerified(data.session.user.phone);
+            } catch (error) {
+                showCheckoutError(error.message);
+            }
+        });
+
+        phoneInput.addEventListener('input', () => {
+            if (!verifiedPhone) return;
+            verifiedPhone = null;
+            checkoutForm.querySelectorAll('#shipping-fields input').forEach(input => { input.value = ''; });
+            shippingAddressStatus.textContent = '';
+            shippingAddressStatus.className = 'text-xs text-gray-500';
+            phoneInput.readOnly = false;
+            document.getElementById('send-phone-code').disabled = false;
+            paymentFields.disabled = true;
+            placeOrderButton.disabled = true;
+            placeOrderButton.textContent = 'Verify your phone to continue';
+            phoneStatus.textContent = 'Your phone number changed. Verify it again to order.';
+            phoneStatus.classList.remove('text-emerald-300');
+            phoneStatus.classList.add('text-gray-400');
+        });
+
+        document.getElementById('start-checkout').addEventListener('click', () => {
+            openCheckout().catch(error => showCheckoutError(error.message));
+        });
+        document.getElementById('close-checkout').addEventListener('click', closeCheckout);
+        checkoutOverlay.addEventListener('click', event => {
+            if (event.target === checkoutOverlay) closeCheckout();
+        });
+
+        checkoutForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            clearCheckoutError();
+            if (!verifiedPhone) {
+                showCheckoutError('Verify your mobile number before placing your order.');
+                return;
+            }
+            if (!cart.size) {
+                showCheckoutError('Your cart is empty.');
+                return;
+            }
+
+            const paymentMethod = new FormData(checkoutForm).get('paymentMethod');
+            const shippingAddress = getShippingAddress();
+            placeOrderButton.disabled = true;
+            placeOrderButton.textContent = 'Preparing your secure order…';
+            try {
+                if (saveShippingAddressCheckbox.checked) {
+                    await saveCheckoutAddress(shippingAddress);
+                }
+                const order = await postOrder('/api/orders/create', {
+                    items: getCheckoutItems(),
+                    shippingAddress,
+                    paymentMethod
+                });
+
+                if (paymentMethod === 'cod') {
+                    clearCartAfterOrder();
+                    closeCheckout();
+                    announceShopStatus(`Order confirmed. Reference: ${order.orderId.slice(0, 8)}`);
+                    return;
+                }
+
+                const config = await loadCheckoutConfig();
+                await loadRazorpayCheckout();
+                const razorpay = new window.Razorpay({
+                    key: config.razorpayKeyId,
+                    order_id: order.razorpayOrderId,
+                    amount: order.amount,
+                    currency: order.currency,
+                    name: 'GLOOMS',
+                    description: 'GLOOMS perfume order',
+                    image: './glooms-primary-logo-mark.png',
+                    prefill: { name: getShippingAddress().fullName, contact: verifiedPhone },
+                    theme: { color: '#141414' },
+                    modal: { ondismiss: () => {
+                        placeOrderButton.disabled = false;
+                        placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
+                    } },
+                    handler: async response => {
+                        try {
+                            const verification = await postOrder('/api/orders/verify-payment', response);
+                            clearCartAfterOrder();
+                            closeCheckout();
+                            announceShopStatus(`Payment received. Order ${verification.orderId.slice(0, 8)} confirmed.`);
+                        } catch (error) {
+                            showCheckoutError(`Payment was submitted but confirmation needs attention: ${error.message}`);
+                            placeOrderButton.disabled = false;
+                            placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
+                        }
+                    }
+                });
+                razorpay.on('payment.failed', response => {
+                    showCheckoutError(response.error?.description || 'Payment failed. Retry payment or choose cash on delivery.');
+                    placeOrderButton.disabled = false;
+                    placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
+                });
+                razorpay.open();
+            } catch (error) {
+                showCheckoutError(error.message);
+                placeOrderButton.disabled = false;
+                placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

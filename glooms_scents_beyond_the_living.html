@@ -1274,10 +1274,10 @@
                 <fieldset id="payment-fields" class="space-y-3" disabled>
                     <legend class="mb-3 font-cinzel text-sm tracking-widest">3. Choose payment</legend>
                     <label class="payment-choice">
-                        <input type="radio" name="paymentMethod" value="razorpay" checked />
+                        <input type="radio" name="paymentMethod" value="upi" checked />
                         <span>
-                            <span class="block text-sm text-white">Pay online securely</span>
-                            <span class="mt-1 block text-xs leading-relaxed text-gray-400">UPI, cards, netbanking and wallets available through Razorpay, subject to your account setup.</span>
+                            <span class="block text-sm text-white">UPI via Razorpay</span>
+                            <span class="mt-1 block text-xs leading-relaxed text-gray-400">Pay with a UPI app or QR code. Availability depends on your Razorpay account setup.</span>
                         </span>
                     </label>
                     <label class="payment-choice">
@@ -3351,7 +3351,8 @@
                 return;
             }
 
-            const paymentMethod = new FormData(checkoutForm).get('paymentMethod');
+            const selectedPaymentMethod = new FormData(checkoutForm).get('paymentMethod');
+            const paymentMethod = selectedPaymentMethod === 'upi' ? 'razorpay' : selectedPaymentMethod;
             const shippingAddress = getShippingAddress();
             placeOrderButton.disabled = true;
             placeOrderButton.textContent = 'Preparing your secure order…';
@@ -3384,6 +3385,18 @@
                     image: './glooms-primary-logo-mark.png',
                     prefill: { name: getShippingAddress().fullName, contact: verifiedPhone },
                     theme: { color: '#141414' },
+                    config: {
+                        display: {
+                            blocks: {
+                                upi: {
+                                    name: 'Pay via UPI',
+                                    instruments: [{ method: 'upi' }]
+                                }
+                            },
+                            sequence: ['block.upi'],
+                            preferences: { show_default_blocks: false }
+                        }
+                    },
                     modal: { ondismiss: () => {
                         placeOrderButton.disabled = false;
                         placeOrderButton.innerHTML = 'Place secure order <i class="ph ph-lock-key"></i>';
